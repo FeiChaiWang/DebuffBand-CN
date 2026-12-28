@@ -1,0 +1,30 @@
+[
+  {
+    "Author": "xozpLe4f",
+    "Name": "DebuffBand",
+    "InternalName": "DebuffBand",
+    "AssemblyVersion": "1.3.0.0",
+    "MinimumDalamudVersion": "15.0.4.3",
+    "Description": "国服适配版 DebuffBand：在自己屏幕上以列表形式显示自身状态的图标、名称、剩余时间与效果。v1.3.0 新增简体中文界面与“同时显示正面效果”。基于 xozpLe4f/DebuffBand (AGPL-3.0) 修改。\n\nType /dband to open the settings. Language: 日本語 / English / 中文.",
+    "ApplicableVersion": "any",
+    "Tags": [
+      "debuff",
+      "status",
+      "buff",
+      "状态"
+    ],
+    "CategoryTags": [
+      "ui"
+    ],
+    "RepoUrl": "https://github.com/FeiChaiWang/DebuffBand-CN",
+    "IconUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/FeiChaiWang/DebuffBand-CN/main/images/icon.png",
+    "Changelog": "v1.3.0: 新增简体中文界面；新增“同时显示正面效果”，正面效果排在弱化效果下方。基于上游 xozpLe4f/DebuffBand v1.2.0 修改，遵循 AGPL-3.0。",
+    "IsHide": false,
+    "IsTestingExclusive": false,
+    "LastUpdate": 1798479346,
+    "DownloadCount": 0,
+    "DownloadLinkInstall": "https://gh-proxy.com/https://github.com/FeiChaiWang/DebuffBand-CN/releases/download/v1.3.0/DebuffBand.zip",
+    "DownloadLinkUpdate": "https://gh-proxy.com/https://github.com/FeiChaiWang/DebuffBand-CN/releases/download/v1.3.0/DebuffBand.zip",
+    "DownloadLinkTesting": "https://gh-proxy.com/https://github.com/FeiChaiWang/DebuffBand-CN/releases/download/v1.3.0/DebuffBand.zip"
+  }
+]
