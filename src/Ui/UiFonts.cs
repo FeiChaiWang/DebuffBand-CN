@@ -23,21 +23,22 @@ internal static class UiFontSizes
     };
 }
 
-/// <summary>設定画面の書体を Dalamud に用意してもらう。画面を初めて開くまでは、何も作らない。</summary>
-internal sealed class UiFonts(IUiBuilder builder) : IUiFonts, IDisposable
+/// <summary>設定画面の書体を Dalamud に用意してもらう。画面を初めて開くまでは、何も作らない。
+/// gameGlyphs には、ゲームのデータ(状態の名前と効果)に出てくる文字を渡す。設定画面にそれらを出すため。</summary>
+internal sealed class UiFonts(IUiBuilder builder, string gameGlyphs) : IUiFonts, IDisposable
 {
     /// <summary>日本語の文字に、デバフの名前と効果に出てくる全角の「-」と、フランス語の「Œ」などを足したもの。
-    /// 中文UI対応：Words.ChineseGlyphs の文字を重複なくマージする（ImGui の範囲は昇順・非重複が必要）。</summary>
-    private static readonly ushort[] Letters = BuildRanges();
+    /// 中文UI対応：Words.ChineseGlyphs と、ゲームの状態テキストの文字を重複なくマージする（ImGui の範囲は昇順・非重複が必要）。</summary>
+    private readonly ushort[] letters = BuildRanges(Words.ChineseGlyphs + gameGlyphs);
 
-    private static ushort[] BuildRanges()
+    private static ushort[] BuildRanges(string extraChars)
     {
         var pairs = new List<(int Start, int End)>();
         for (var i = 0; GlyphRangesJapanese.GlyphRanges[i] != 0; i += 2)
             pairs.Add((GlyphRangesJapanese.GlyphRanges[i], GlyphRangesJapanese.GlyphRanges[i + 1]));
         pairs.Add((0x0100, 0x017F));
         pairs.Add((0xFF0D, 0xFF0D));
-        foreach (var ch in Words.ChineseGlyphs)
+        foreach (var ch in extraChars)
             pairs.Add((ch, ch));
         pairs.Sort((a, b) => a.Start != b.Start ? a.Start.CompareTo(b.Start) : a.End.CompareTo(b.End));
         var merged = new List<(int Start, int End)> { pairs[0] };
@@ -94,5 +95,5 @@ internal sealed class UiFonts(IUiBuilder builder) : IUiFonts, IDisposable
     }
 
     private void Add(IFontAtlasBuildToolkitPreBuild kit, UiFont font)
-        => kit.Font = kit.AddDalamudAssetFont(DalamudAsset.NotoSansCjkMedium, new SafeFontConfig { SizePx = UiFontSizes.LineHeightOf(font) * scale, GlyphRanges = Letters });
+        => kit.Font = kit.AddDalamudAssetFont(DalamudAsset.NotoSansCjkMedium, new SafeFontConfig { SizePx = UiFontSizes.LineHeightOf(font) * scale, GlyphRanges = letters });
 }

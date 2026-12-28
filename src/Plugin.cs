@@ -96,7 +96,7 @@ public sealed class Plugin : IDalamudPlugin, ISettingsHost
         reader = new DebuffReader(book);
         fonts = new ListFonts(pluginInterface.UiBuilder);
         miniFonts = new ListFonts(pluginInterface.UiBuilder);
-        uiFonts = new UiFonts(pluginInterface.UiBuilder);
+        uiFonts = new UiFonts(pluginInterface.UiBuilder, GameGlyphs());
         iconOf = icon => textures.TryGetFromGameIcon(new GameIconLookup(icon, hiRes: true), out var picture) ? picture.GetWrapOrDefault() : null;
         tracker.IsMuted = id => settings.Hidden.Contains(book.KindOf(id))
             || (book.Find(id) is { IsBuff: true } ? !settings.ShowBuffs : !settings.ShowDebuffs);
@@ -255,6 +255,21 @@ public sealed class Plugin : IDalamudPlugin, ISettingsHost
         {
             Report(ex, "Drawing");
         }
+    }
+
+    /// <summary>状態の名前と効果(ゲームのデータ)に使われている文字を集める。設定画面の書体に足すため。</summary>
+    private string GameGlyphs()
+    {
+        var chars = new HashSet<char>();
+        foreach (var info in book.All)
+        {
+            foreach (var ch in info.Name)
+                if (ch >= '\u2000') chars.Add(ch);
+            foreach (var ch in info.Effect)
+                if (ch >= '\u2000') chars.Add(ch);
+        }
+
+        return new string([.. chars]);
     }
 
     /// <summary>並び順を組み替える:デバフ(付いた順)のあとにバフ(付いた順)。表示/非表示は IsMuted が担当。</summary>
