@@ -34,6 +34,9 @@ internal sealed class DebuffRow
     /// <summary>付いたとき、付け直されたとき、スタックが増えたときの、いちばん新しい時刻。</summary>
     public double AppliedMs { get; set; }
 
+    /// <summary>剩余时间最后一次发生变化的时间。长时间不变 = 伪时长状态（如部队特效）。(v1.5.0)</summary>
+    public double RemainingChangedMs { get; set; }
+
     /// <summary>一覧に入り始めた時刻。</summary>
     public double ShownMs { get; set; }
 
@@ -115,6 +118,9 @@ internal sealed class DebuffTracker(double lingerMs)
     /// <summary>残りがこれより短いときに見えなくなったら、時間切れなので待たずに消す。</summary>
     private const float Expired = 1f;
 
+    /// <summary>剩余时间这么多毫秒毫无变化就视为伪时长状态（部队特效等）。(v1.5.0)</summary>
+    private const double StaticRemainingMs = 10_000;
+
     /// <summary>残り時間がこれより大きく増えたら、付け直されたとみなす。</summary>
     private const float ExtendedBy = 1f;
 
@@ -128,6 +134,9 @@ internal sealed class DebuffTracker(double lingerMs)
 
     /// <summary>付いてからこの時間がたった行は、デバフが残っていても隠す。null なら、消えるまで出す。</summary>
     public double? HoldMs { get; set; }
+
+    /// <summary>「表示する時間」を適用する最短の合計時間(ミリ秒)。0 ですべて。永久状態(Total<=0)は常に適用。(v1.5.0)</summary>
+    public double HoldMinTotalMs { get; set; } = 0;
 
     /// <summary>同時に出す数の上限。超えたら、新しいものを優先する。</summary>
     public int Limit { get; set; } = int.MaxValue;
@@ -177,7 +186,7 @@ internal sealed class DebuffTracker(double lingerMs)
             var next = seen[i];
             var row = new DebuffRow
             {
-                Id = next.Id, BornMs = nowMs, AppliedMs = nowMs, ShownMs = nowMs, SourceId = next.SourceId, Remaining = next.Remaining, Total = next.Remaining, Param = next.Param, Stacks = next.Stacks,
+                Id = next.Id, BornMs = nowMs, AppliedMs = nowMs, ShownMs = nowMs, RemainingChangedMs = nowMs, SourceId = next.SourceId, Remaining = next.Remaining, Total = next.Remaining, Param = next.Param, Stacks = next.Stacks,
             };
             rows.Add(row);
             Tell(DebuffChange.Added, row, nowMs);
@@ -228,6 +237,7 @@ internal sealed class DebuffTracker(double lingerMs)
         if (next.Stacks > row.Stacks) row.AppliedMs = nowMs;
         row.SourceId = next.SourceId;
         row.Remaining = next.Remaining;
+        if (Math.Abs(next.Remaining - before) > 0.01f) row.RemainingChangedMs = nowMs;
         row.Param = next.Param;
         row.Stacks = next.Stacks;
         if (handed) Tell(DebuffChange.Handed, row, nowMs);
@@ -259,7 +269,11 @@ internal sealed class DebuffTracker(double lingerMs)
         List<DebuffRow>? again = null;
         foreach (var row in rows)
         {
-            var over = HoldMs is { } hold && nowMs - row.AppliedMs >= hold;
+            // 決めた秒数がたったか。対象は、永久状態・疑似時間状態（部隊効果など残時間が動かないもの）・
+            // 合計時間がしきい値以上の状態。Total は秒、HoldMinTotalMs はミリ秒。(v1.5.0)
+            var stuck = row.Total > 0f && nowMs - row.RemainingChangedMs >= StaticRemainingMs;
+            var over = HoldMs is { } hold && nowMs - row.AppliedMs >= hold
+                && (row.Total <= 0f || stuck || (row.Total * 1000f) >= HoldMinTotalMs);
             if (row.TimedOut && !over && row.AppliedMs == nowMs) (again ??= []).Add(row);
             row.TimedOut = over;
         }

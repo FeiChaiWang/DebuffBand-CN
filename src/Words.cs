@@ -43,7 +43,7 @@ internal static class Words
     private static string Say(string japanese, string english, string chinese) => Chinese ? chinese : English ? english : japanese;
 
     /// <summary>設定画面（Noto Sans CJK）で中文を出すために必要な、ASCII 以外の追加グリフ。</summary>
-    public const string ChineseGlyphs = "、。「」あいうえかがきくけこごさしすせそただっつてでとなにのはびへべほまみめもやよらりるれろわをんイエグゲザシジデドバビフプペムモョラルンー一上下不与丢並个中为也了于仅今仍从他付以件任优会位体何余作你使例侧保個倒値值停像優先光入全关其具内再准减出分切列初到前剩功加动効勒動勾化单即原参友取受变可右合同名后向启味响回圆在场場增备复大央失好如字存定容宽对将小少尝居展左已带帯幅并序度开式引弱当录影得态恢想意戏战戦戻所打抜拖拡持指按换排插撮支放效敌数整敵文新方无日时明星显時暂書替最有期未本束条板果枠查标样格框標模横次止正此歯残每比決没法注流消渐減游準然版牌状独率环用由画界留的益直知确示离秒称章端简細終続線縁縦縮约纵线细经结续缩置群能自般色获藏行表被要見覧解記設試語読調认记设试该调负走超身車輪转轮载输边込达过近还这进退逐通速部里重量金銘録铭错长開間闪闭问间队附限隐隠面順页题飞飾高黄默齐齿（），：；";
+    public const string ChineseGlyphs = "、。「」あいうえかがきくけこごさしすせそただっつてでとなにのはびへべほまみめもやよらりるれろわをんイエグゲザシジデドバビフプペムモョラルンー一上下不与丢並个中为久也了于仅今仍从他付以件任优会位体何余作你使例侧保個倒値值停像優先光入全关其具内再准减出分切列则初到前剩功加动効勒動勾化单即原参友取受变只可右合同名后向启味响回圆在场場增备复大央失好如字存定容宽对対将小少尝居展左已带帯幅并序度开式引弱当录影得态总恢想意態戏或战戦戻所才打抜拖拡持指按换排插撮支放效敌数整敵文新方无日时明星显時暂書替最有期未本束条板果枠查标样格框標模横次止正此歯残每比永決没法注流消渐減游準然版牌状独率环生用由画界留的益直知短确示离秒称章端简細終続線縁縦縮约纵线细经结续缩置群能自般色获藏行表被要見覧解計記設試語読調认记设试该调象负走超身車輪转轮载输边込达过近还这进退逐通速適部里重量金銘録铭错長长開間闪闭问间阈队附限隐隠面順页题飞飾高黄默齐齿（），：；";
 
     // ------------------------------------------------------------------
     // 帯
@@ -134,6 +134,18 @@ internal static class Words
     public static string HoldNote => Say("デバフが残っていても、この秒数で消します。付け直されると、また出ます。", "Hides a debuff after this long, even if it is still on you. It comes back when it is applied again.", "即使弱化效果仍然存在，到达该秒数后也会隐藏；重新附加时会再次显示。");
 
     public static string Seconds(int count) => Say($"{count} 秒", $"{count} s", $"{count} 秒");
+
+    /// <summary>隐藏行为的适用范围（按状态总时长）。(v1.5.0)</summary>
+    public static string HoldThreshold => Say("対象の最短合計時間", "Minimum total duration", "长时阈值");
+
+    public static string HoldThresholdOf(int seconds) => seconds == 0
+        ? Say("すべて", "All statuses", "全部状态")
+        : Say($"{seconds / 60} 分 {seconds % 60} 秒", $"{seconds / 60}m {seconds % 60}s", $"{seconds / 60} 分 {seconds % 60} 秒");
+
+    public static string HoldThresholdNote => Say("合計時間がこの値以上の状態と、永続する状態だけが「表示する時間」で隠れます。0 ですべての状態に適用。", "Only statuses whose total duration is at least this (or permanent ones) are hidden by \"How long to show\". 0 applies to all statuses.", "只有总时长达到该值（或永久）的状态才会在「附加后经过的秒数」后隐藏；设为 0 则对所有状态生效。");
+
+    /// <summary>「显示到效果结束」模式的说明。(v1.5.0)</summary>
+    public static string HoldAutoNote => Say("長い状態と永続する状態だけが、この秒数で隠れます。短い状態は効果の終わりまで出ます。", "Only long and permanent statuses hide after the set seconds; short ones stay until they expire.", "只有长时（达到阈值）与永久状态会在设定的秒数后隐藏；短状态一直显示到效果结束。");
 
     public static string DebuffLimit => Say("同時に出す数の上限", "Most debuffs at once", "同时显示数量上限");
 

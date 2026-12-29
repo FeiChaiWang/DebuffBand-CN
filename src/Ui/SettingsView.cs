@@ -86,6 +86,10 @@ internal sealed class SettingsView(Settings settings, BandList list, BandList mi
     private bool overRows;
 
     private Page page = Page.Design;
+    private Page lastPage = Page.Design;
+
+    /// <summary>当前页面的滚动偏移。(v1.5.0)</summary>
+    private float scroll;
 
     /// <summary>スライダーを動かしている途中の大きさ。文字の画像を何度も作り直さないよう、離したときに決める。</summary>
     private float? sizeDraft;
@@ -123,6 +127,21 @@ internal sealed class SettingsView(Settings settings, BandList list, BandList mi
         if (page != Page.Hide) DrawStage(listScale);
         var top = page == Page.Hide ? Head : Top;
         ui.Fill(Side, top, Main, Height - top, Theme.Surface, Radius, ImDrawFlags.RoundCornersBottomRight);
+
+        // 页面内容超出窗口时用滚轮滚动。(v1.5.0)
+        var bodyMin = ui.At(Side, top);
+        var bodyMax = ui.At(Width, Height);
+        if (page != lastPage)
+        {
+            lastPage = page;
+            scroll = 0f;
+        }
+        var maxScroll = MathF.Max(0f, ContentBottomOf(page) - (Height - 16f));
+        if (maxScroll > 0f && ImGui.IsMouseHoveringRect(bodyMin, bodyMax))
+            scroll = Math.Clamp(scroll - (ImGui.GetIO().MouseWheel * 48f), 0f, maxScroll);
+
+        ui.Scroll = scroll;
+        ui.List.PushClipRect(bodyMin, bodyMax);
         switch (page)
         {
             case Page.Design: DrawDesigns(); break;
@@ -130,9 +149,21 @@ internal sealed class SettingsView(Settings settings, BandList list, BandList mi
             case Page.Place: DrawPlace(); break;
             default: DrawHide(); break;
         }
+        ui.List.PopClipRect();
+        ui.Scroll = 0f;
 
         if (unsaved && !ImGui.IsAnyItemActive()) Save();
     }
+
+    /// <summary>各页面内容大约的底端（逻辑坐标），用于计算滚动上限。</summary>
+    private float ContentBottomOf(Page target) => target switch
+    {
+        // 内容页: 显示时长 chooser + 秒数滑条 + (长时阈值滑条+说明) + limitY 以下到 PvP 开关。
+        Page.Content => (settings.Hold ? Top + 236f : Top + 296f) + 216f,
+        Page.Place => Top + 310f,
+        Page.Hide => Top + 420f,
+        _ => Height,
+    };
 
     // ------------------------------------------------------------------
     // 枠
@@ -319,27 +350,37 @@ internal sealed class SettingsView(Settings settings, BandList list, BandList mi
             Commit(0);
         }
 
-        ui.Enabled = settings.Hold;
+        // 两个模式各显示自己的滑条与说明，避免文字挤压下方控件。(v1.5.0)
         Slide("seconds", Words.HoldSeconds, Second, Top + 110f, settings.Seconds, Settings.MinSeconds, Settings.MaxSeconds, Words.Seconds(settings.Seconds), value => settings.Seconds = value);
-        ui.Paragraph(Second, Top + 170f, Column, Words.HoldNote, Theme.Sub, 21f);
-        ui.Enabled = true;
+        float limitY;
+        if (settings.Hold)
+        {
+            ui.Paragraph(Second, Top + 170f, Column, Words.HoldNote, Theme.Sub, 21f);
+            limitY = Top + 236f;
+        }
+        else
+        {
+            Slide("holdthreshold", Words.HoldThreshold, Second, Top + 172f, settings.HoldThreshold, Settings.MinHoldThreshold, Settings.MaxHoldThreshold, Words.HoldThresholdOf(settings.HoldThreshold), value => settings.HoldThreshold = value, Settings.HoldThresholdStep, StageSample.Settled);
+            ui.Paragraph(Second, Top + 234f, Column, Words.HoldAutoNote, Theme.Sub, 21f);
+            limitY = Top + 296f;
+        }
 
-        Slide("limit", Words.DebuffLimit, Second, Top + 236f, settings.Limit, Settings.MinLimit, Settings.MaxLimit, Words.Debuffs(settings.Limit), value => settings.Limit = value, from: StageSample.Settled);
-        ui.Paragraph(Second, Top + 296f, Column, Words.DebuffLimitNote, Theme.Sub, 21f);
+        Slide("limit", Words.DebuffLimit, Second, limitY, settings.Limit, Settings.MinLimit, Settings.MaxLimit, Words.Debuffs(settings.Limit), value => settings.Limit = value, from: StageSample.Settled);
+        ui.Paragraph(Second, limitY + 60f, Column, Words.DebuffLimitNote, Theme.Sub, 21f);
 
-        if (ui.Switch("showdebuffs", Words.ShowDebuffsType, Second, Top + 340f, settings.ShowDebuffs))
+        if (ui.Switch("showdebuffs", Words.ShowDebuffsType, Second, limitY + 104f, settings.ShowDebuffs))
         {
             settings.ShowDebuffs = !settings.ShowDebuffs;
             Commit(StageSample.Settled);
         }
 
-        if (ui.Switch("buffs", Words.ShowBuffs, Second, Top + 372f, settings.ShowBuffs))
+        if (ui.Switch("buffs", Words.ShowBuffs, Second, limitY + 136f, settings.ShowBuffs))
         {
             settings.ShowBuffs = !settings.ShowBuffs;
             Commit(StageSample.Settled);
         }
 
-        if (ui.Switch("pvp", Words.ShowPvP, Second, Top + 404f, settings.ShowPvP))
+        if (ui.Switch("pvp", Words.ShowPvP, Second, limitY + 168f, settings.ShowPvP))
         {
             settings.ShowPvP = !settings.ShowPvP;
             Commit(StageSample.Settled);

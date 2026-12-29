@@ -41,6 +41,9 @@ internal sealed class Panel(IUiFonts fonts)
     /// <summary>false の間に描いた部品は薄くなり、押せない。</summary>
     public bool Enabled { get; set; } = true;
 
+    /// <summary>ページの縦スクロール量。At 経由で描画もHit判定も一緒にずれる。(v1.5.0)</summary>
+    public float Scroll { get; set; }
+
     public ImDrawListPtr List => list;
 
     /// <summary>今の ImGui の窓に描き始める。</summary>
@@ -52,7 +55,7 @@ internal sealed class Panel(IUiFonts fonts)
         Enabled = true;
     }
 
-    public Vector2 At(float x, float y) => Round(origin + (new Vector2(x, y) * Scale));
+    public Vector2 At(float x, float y) => Round(origin + (new Vector2(x, y - Scroll) * Scale));
 
     // ------------------------------------------------------------------
     // 図形と文字
@@ -68,10 +71,10 @@ internal sealed class Panel(IUiFonts fonts)
         list.AddRect(At(x, y) + inset, At(x + width, y + height) - inset, Pack(color), radius * Scale, ImDrawFlags.RoundCornersAll, thickness * Scale);
     }
 
-    public void Circle(float x, float y, float radius, Rgb color) => list.AddCircleFilled(origin + (new Vector2(x, y) * Scale), radius * Scale, Pack(color), 32);
+    public void Circle(float x, float y, float radius, Rgb color) => list.AddCircleFilled(At(x, y), radius * Scale, Pack(color), 32);
 
     public void Stroke(float x1, float y1, float x2, float y2, Rgb color, float thickness)
-        => list.AddLine(origin + (new Vector2(x1, y1) * Scale), origin + (new Vector2(x2, y2) * Scale), Pack(color), thickness * Scale);
+        => list.AddLine(At(x1, y1), At(x2, y2), Pack(color), thickness * Scale);
 
     /// <summary>1行の文字。y は行の真ん中の高さ。</summary>
     public void Text(float x, float y, string text, Rgb color, UiFont font = UiFont.Body)
@@ -79,7 +82,7 @@ internal sealed class Panel(IUiFonts fonts)
         using (fonts.Push(font))
         {
             var height = ImGui.GetFontSize();
-            var place = origin + (new Vector2(x, y) * Scale) - new Vector2(0f, height * 0.535f);
+            var place = At(x, y) - new Vector2(0f, height * 0.535f);
             list.AddText(Round(place), Pack(color), text);
         }
     }

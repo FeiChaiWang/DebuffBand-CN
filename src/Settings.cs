@@ -26,6 +26,9 @@ public sealed class Settings : IPluginConfiguration
 {
     public const int MinSeconds = 1;
     public const int MaxSeconds = 30;
+    public const int MinHoldThreshold = 0;
+    public const int MaxHoldThreshold = 3600;
+    public const int HoldThresholdStep = 30;
 
     // 帯は決まったピクセル数で描くので、同じ大きさでも、フルHDでは大きく、4Kでは小さく見える。どちらでも合わせられる範囲にする。
     public const int MinSize = 40;
@@ -77,6 +80,9 @@ public sealed class Settings : IPluginConfiguration
 
     public int Seconds { get; set; } = 5;
 
+    /// <summary>「表示する時間」を適用する最短の合計時間（秒）。0 ですべて。永久状態は常に適用。(v1.5.0)</summary>
+    public int HoldThreshold { get; set; } = 300;
+
     /// <summary>同時に出す数の上限。</summary>
     public int Limit { get; set; } = 8;
 
@@ -125,6 +131,7 @@ public sealed class Settings : IPluginConfiguration
         if (!Enum.IsDefined(To)) To = initial.To;
         Lines = Math.Clamp(Lines, 1, BandLayout.MaxLines);
         Seconds = Math.Clamp(Seconds, MinSeconds, MaxSeconds);
+        HoldThreshold = Math.Clamp(HoldThreshold, MinHoldThreshold, MaxHoldThreshold);
         Size = Math.Clamp(Size, MinSize, MaxSize);
         WidthScale = Math.Clamp(WidthScale, MinScale, MaxScale);
         HeightScale = Math.Clamp(HeightScale, MinHeightScale, MaxScale);
@@ -150,7 +157,7 @@ public sealed class Settings : IPluginConfiguration
     internal void ResetContent()
     {
         var initial = new Settings();
-        (Effect, Lines, Time, Hold, Seconds, Limit, HideStandard, ShowDebuffs, ShowBuffs, ShowPvP) = (initial.Effect, initial.Lines, initial.Time, initial.Hold, initial.Seconds, initial.Limit, initial.HideStandard, initial.ShowDebuffs, initial.ShowBuffs, initial.ShowPvP);
+        (Effect, Lines, Time, Hold, Seconds, HoldThreshold, Limit, HideStandard, ShowDebuffs, ShowBuffs, ShowPvP) = (initial.Effect, initial.Lines, initial.Time, initial.Hold, initial.Seconds, initial.HoldThreshold, initial.Limit, initial.HideStandard, initial.ShowDebuffs, initial.ShowBuffs, initial.ShowPvP);
     }
 
     /// <summary>「位置と動き」のページを初期値に戻す。</summary>
