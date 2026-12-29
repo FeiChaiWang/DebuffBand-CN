@@ -40,6 +40,7 @@ public sealed class Plugin : IDalamudPlugin, ISettingsHost
     private readonly SeenDebuff[] sampleBuffer = new SeenDebuff[16];
     private readonly DebuffLog records = new();
     private SampleDebuffs fieldSample;
+
     private readonly ListFonts fonts;
     private readonly BandList list;
 
@@ -161,7 +162,8 @@ public sealed class Plugin : IDalamudPlugin, ISettingsHost
     private double NowMs => clock.Elapsed.TotalMilliseconds;
 
     /// <summary>ゲーム画面の一覧の拡大率。飾りの画像が大きくなりすぎないよう、上限を付ける。</summary>
-    private float ListScale => Math.Clamp(ImGuiHelpers.GlobalScale * settings.Size / 100f, 0.25f, 5f);
+    /// <summary>一覧の拡大率。衛月の全局縮小に追従せず、設定の「缩放」だけで決める。(v1.6.1)</summary>
+    private float ListScale => Math.Clamp(settings.Size / 100f, 0.25f, 5f);
 
     // ------------------------------------------------------------------
     // 毎フレームの処理

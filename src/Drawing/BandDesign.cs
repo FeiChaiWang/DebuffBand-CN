@@ -2,6 +2,7 @@ using System;
 using System.Drawing;
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
+using ImGuiHelpers = Dalamud.Interface.Utility.ImGuiHelpers;
 using Dalamud.Interface.Textures.TextureWraps;
 using DebuffBand.Reading;
 
@@ -64,6 +65,9 @@ internal readonly record struct BandRow(DebuffRow Row, DebuffInfo Info, string[]
 
     /// <summary>帯の幅。画面のピクセル。</summary>
     public float Width { get; init; }
+
+    /// <summary>帯の高さの倍率。文字やアイコンの大きさは変わらない。(v1.5.0)</summary>
+    public float HeightScale { get; init; } = 1f;
 
     /// <summary>入ってくる側。右なら 1、左なら -1。</summary>
     public int From { get; init; }
@@ -166,7 +170,7 @@ internal static class Paint
     public static void Text(ImDrawListPtr draw, Vector2 at, Vector3 color, string text, float alpha, float radius, Vector3 edge, float? size = null)
     {
         var font = ImGui.GetFont();
-        var px = size ?? ImGui.GetFontSize();
+        var px = size ?? ImGui.GetFont().FontSize;
         var dark = Color(edge, alpha * 0.42f);
         for (var i = 0; i < 8; i++)
         {

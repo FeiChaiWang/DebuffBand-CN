@@ -5,6 +5,7 @@ using System.Numerics;
 using System.Threading;
 using System.Threading.Tasks;
 using Dalamud.Bindings.ImGui;
+using Dalamud.Interface.Utility;
 using Dalamud.Interface.Textures.TextureWraps;
 using DebuffBand.Reading;
 
@@ -155,8 +156,8 @@ internal sealed class BandList : IDisposable
             // 幅の倍率にも従って折り返す。帯を狭くすれば行が増え、広くすれば減る。
             var lines = info.Effect.Length == 0 || most == 0
                 ? []
-                : LineBreaker.Break(info.Effect, BandLayout.EffectWidth * scale * widthScale, most, letter => ImGui.CalcTextSize(letter.ToString()).X);
-            var width = lines.Length == 0 ? 0f : lines.Max(line => ImGui.CalcTextSize(line).X);
+                : LineBreaker.Break(info.Effect, BandLayout.EffectWidth * scale * widthScale, most, letter => ImGui.CalcTextSize(letter.ToString()).X / ImGuiHelpers.GlobalScale);
+            var width = lines.Length == 0 ? 0f : lines.Max(line => ImGui.CalcTextSize(line).X / ImGuiHelpers.GlobalScale);
             broken[info.Id] = (info, lines, width);
             return (lines, width);
         }

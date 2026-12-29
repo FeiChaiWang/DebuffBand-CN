@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
+using Dalamud.Interface.Utility;
 using DebuffBand.Drawing;
 
 namespace DebuffBand.Ui;
@@ -19,6 +20,7 @@ internal interface IUiFonts
 {
     /// <summary>破棄するまで、その書体を使う。</summary>
     IDisposable Push(UiFont font);
+
 }
 
 /// <summary>
@@ -81,9 +83,10 @@ internal sealed class Panel(IUiFonts fonts)
     {
         using (fonts.Push(font))
         {
-            var height = ImGui.GetFontSize();
-            var place = At(x, y) - new Vector2(0f, height * 0.535f);
-            list.AddText(Round(place), Pack(color), text);
+            // 字号 = 烘焙尺寸（与 UiFonts 构建参数一致），显式传入以绕开卫月全局缩放。(v1.6.1)
+            var px = UiFontSizes.LineHeightOf(font) * Scale;
+            var place = At(x, y) - new Vector2(0f, px * 0.535f);
+            list.AddText(ImGui.GetFont(), px, Round(place), Pack(color), text);
         }
     }
 
@@ -105,12 +108,12 @@ internal sealed class Panel(IUiFonts fonts)
         using (fonts.Push(font))
         {
             var room = width * Scale;
-            if (ImGui.CalcTextSize(text).X <= room) return text;
-            room -= ImGui.CalcTextSize("…").X;
+            if (ImGui.CalcTextSize(text).X / ImGuiHelpers.GlobalScale <= room) return text;
+            room -= ImGui.CalcTextSize("…").X / ImGuiHelpers.GlobalScale;
             var used = 0f;
             for (var i = 0; i < text.Length; i++)
             {
-                used += ImGui.CalcTextSize(text[i].ToString()).X;
+                used += ImGui.CalcTextSize(text[i].ToString()).X / ImGuiHelpers.GlobalScale;
                 if (used > room) return text[..i] + "…";
             }
 
@@ -120,7 +123,7 @@ internal sealed class Panel(IUiFonts fonts)
 
     public float Measure(string text, UiFont font)
     {
-        using (fonts.Push(font)) return ImGui.CalcTextSize(text).X / Scale;
+        using (fonts.Push(font)) return ImGui.CalcTextSize(text).X / ImGuiHelpers.GlobalScale / Scale;
     }
 
     private List<string> Wrap(string text, float width, UiFont font)

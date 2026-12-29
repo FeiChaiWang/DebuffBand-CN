@@ -4,6 +4,7 @@ using System.Linq;
 using Dalamud;
 using Dalamud.Interface;
 using Dalamud.Interface.ManagedFontAtlas;
+using Dalamud.Interface.Utility;
 
 namespace DebuffBand.Ui;
 
@@ -86,6 +87,7 @@ internal sealed class UiFonts(IUiBuilder builder, string gameGlyphs) : IUiFonts,
 
     public IDisposable Push(UiFont font) => handles[(int)font].Push();
 
+
     public void Dispose()
     {
         foreach (var handle in handles) handle.Dispose();
@@ -95,5 +97,6 @@ internal sealed class UiFonts(IUiBuilder builder, string gameGlyphs) : IUiFonts,
     }
 
     private void Add(IFontAtlasBuildToolkitPreBuild kit, UiFont font)
+        // 卫月渲染字体时会乘全局缩放，这里卫月对字体双重放大(图集构建时烘入+渲染时再乘)，预除全局缩放平方抵消。(v1.6.1)
         => kit.Font = kit.AddDalamudAssetFont(DalamudAsset.NotoSansCjkMedium, new SafeFontConfig { SizePx = UiFontSizes.LineHeightOf(font) * scale, GlyphRanges = letters });
 }

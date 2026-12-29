@@ -37,12 +37,13 @@ internal sealed class SettingsWindow : Window
         SizeCondition = ImGuiCond.Always;
     }
 
-    /// <summary>設定画面の拡大率。Dalamud の拡大率に合わせ、画面に収まらないときは、収まるところまで縮める。</summary>
+    /// <summary>設定画面の拡大率。衛月の全局縮小に追従せず、画面に収まる範囲で 1.0 を基準にする。(v1.6.1)
+    /// 布局は 1.0 設計なので、1 を超えると文字が重なる。</summary>
     public static float FitScale()
     {
         var room = ImGui.GetMainViewport().Size - new Vector2(Margin * 2f);
         var fit = MathF.Min(room.X / SettingsView.Width, room.Y / SettingsView.Height);
-        return MathF.Round(Math.Clamp(MathF.Min(ImGuiHelpers.GlobalScale, fit), 0.5f, 4f), 2);
+        return MathF.Round(Math.Clamp(MathF.Min(1f, fit), 0.5f, 1f), 2);
     }
 
     public override void PreDraw()
@@ -50,7 +51,8 @@ internal sealed class SettingsWindow : Window
         WindowName = Title;
         scale = FitScale();
         fonts.Use(scale);
-        Size = new Vector2(SettingsView.Width, SettingsView.Height) * scale / ImGuiHelpers.GlobalScale;
+        // 窗口框架按像素计，不再除以全局缩放（否则全局缩放会改变窗口大小）。(v1.6.1)
+        Size = new Vector2(SettingsView.Width, SettingsView.Height) * scale;
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, Vector2.Zero);
         ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0f);
     }

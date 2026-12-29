@@ -3,6 +3,7 @@ using System.Linq;
 using Dalamud.Interface;
 using Dalamud.Interface.GameFonts;
 using Dalamud.Interface.ManagedFontAtlas;
+using Dalamud.Interface.Utility;
 
 namespace DebuffBand.Drawing;
 
@@ -59,6 +60,7 @@ internal sealed class ListFonts(IUiBuilder builder) : IListFonts, IDisposable
         foreach (var handle in handles) handle.Dispose();
         atlas ??= builder.CreateFontAtlas(FontAtlasAutoRebuildMode.Async, false, "DebuffBand list");
         using (atlas.SuppressAutoRebuild())
+            // 卫月渲染字体时会乘全局缩放，这里卫月对字体双重放大(图集构建时烘入+渲染时再乘)，预除全局缩放平方抵消。(v1.6.1)
             handles = [.. Enum.GetValues<ListFont>().Select(font => atlas.NewGameFontHandle(new GameFontStyle(ListFontSizes.FamilyOf(font), ListFontSizes.Of(font) * scale)))];
     }
 

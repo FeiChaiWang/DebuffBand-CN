@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
+using Dalamud.Interface.Utility;
 
 namespace DebuffBand.Drawing;
 
@@ -25,16 +26,16 @@ internal sealed class BandWords(IListFonts fonts)
             var ascent = ImGui.GetFont().Ascent;
             var y = MathF.Round(top + (23.5f * s) - ascent);
             var (width, shrink) = Fit(band.Info.Name, s);
-            Paint.Text(draw, new Vector2(x, y + (ascent * (1f - shrink))), Paint.White, band.Info.Name, alpha, 1.6f * s, edge, ImGui.GetFontSize() * shrink);
+            Paint.Text(draw, new Vector2(x, y + (ascent * (1f - shrink))), Paint.White, band.Info.Name, alpha, 1.6f * s, edge, ImGui.GetFont().FontSize * shrink);
             var next = x + width;
             if (band.Row.Stacks > 0)
             {
                 // スタックが増えたら、少し大きくなってから戻る。
                 var grow = 1f + (0.55f * (1f - Motion.OutBack(Motion.Part(band.Bumped, 0, 360))));
                 var text = string.Create(CultureInfo.InvariantCulture, $"×{band.Row.Stacks}");
-                var size = ImGui.GetFontSize() * 0.8f;
+                var size = ImGui.GetFont().FontSize * 0.8f;
                 Paint.Text(draw, new Vector2(next + (7f * s), y + ascent - (ascent * 0.8f * grow)), band.Color.Light, text, alpha, 1.5f * s, edge, size * grow);
-                next += (7f * s) + (ImGui.CalcTextSize(text).X * 0.8f);
+                next += (7f * s) + (ImGui.CalcTextSize(text).X / ImGuiHelpers.GlobalScale * 0.8f);
             }
 
             if (beside && band.WithTime)
@@ -60,7 +61,7 @@ internal sealed class BandWords(IListFonts fonts)
         using (fonts.Push(ListFont.Effect))
         {
             var text = Words.More(count);
-            var size = ImGui.CalcTextSize(text);
+            var size = ImGui.CalcTextSize(text) / ImGuiHelpers.GlobalScale;
             if (centered) x -= size.X / 2f;
             Paint.Text(draw, new Vector2(MathF.Round(x), MathF.Round(y - (size.Y / 2f))), EffectColor, text, alpha, 1.6f * s, MoreEdge);
         }
@@ -72,8 +73,8 @@ internal sealed class BandWords(IListFonts fonts)
         using (fonts.Push(ListFont.Name))
         {
             var (width, _) = Fit(band.Info.Name, s);
-            if (band.Row.Stacks > 0) width += (7f * s) + (ImGui.CalcTextSize(band.Info.MaxStacks >= 10 ? "×00" : "×0").X * 0.8f);
-            if (withTime) width += (15f * s) + ImGui.CalcTextSize(band.Row.Total >= 60f ? "00" + Words.MinuteUnit : "00").X;
+            if (band.Row.Stacks > 0) width += (7f * s) + (ImGui.CalcTextSize(band.Info.MaxStacks >= 10 ? "×00" : "×0").X / ImGuiHelpers.GlobalScale * 0.8f);
+            if (withTime) width += (15f * s) + ImGui.CalcTextSize(band.Row.Total >= 60f ? "00" + Words.MinuteUnit : "00").X / ImGuiHelpers.GlobalScale;
             return width;
         }
     }
@@ -81,7 +82,7 @@ internal sealed class BandWords(IListFonts fonts)
     /// <summary>今の書体での名前の幅と、収めるための文字の縮め方。1 ならそのまま。長い名前はフランス語とドイツ語にある。</summary>
     private static (float Width, float Shrink) Fit(string name, float s)
     {
-        var (width, most) = (ImGui.CalcTextSize(name).X, BandLayout.NameWidth * s);
+        var (width, most) = (ImGui.CalcTextSize(name).X / ImGuiHelpers.GlobalScale, BandLayout.NameWidth * s);
         return width > most ? (most, most / width) : (width, 1f);
     }
 
