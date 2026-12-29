@@ -2,7 +2,7 @@
   "Author": "xozpLe4f",
   "Name": "DebuffBand",
   "InternalName": "DebuffBand",
-  "AssemblyVersion": "1.4.1.0",
+  "AssemblyVersion": "1.5.0.0",
   "MinimumDalamudVersion": "15.0.4.3",
   "Punchline": "Lists the debuffs on you with their names and effects. / 自分に付いたデバフの名前と効果を、画面に並べて表示します。",
   "Description": "Shows the icon, name, remaining time, and effect of every debuff on you as a list on your screen. It only changes what you see.\n\nType /dband to open the settings, where you can choose one of four designs and change the position, size, motion, and more. /dband off hides the list. You can switch between English and Japanese under \"language\".\n\n自分に付いたデバフのアイコン、名前、残り時間、効果を、画面に並べて表示します。変わるのは自分の画面の見た目だけです。\n\n「/dband」で設定画面を開き、4種類のデザイン、位置、大きさ、動きなどを選べます。「/dband off」で隠せます。言語は「language」で、日本語と英語を切り替えられます。",
@@ -16,5 +16,5 @@
   ],
   "RepoUrl": "https://github.com/xozpLe4f/DebuffBand",
   "IconUrl": "https://raw.githubusercontent.com/xozpLe4f/DebuffBand/main/images/icon.png",
-  "Changelog": "v1.4.1: “隐藏游戏自带状态条”在 PvP 中也生效；开关文案微调。\n\nv1.4.0: 新增“在 PvP 中也显示”开关（默认开启）——战场、水晶冲突等 PvP 模式中也会显示自身状态。\n\nv1.3.3: “/dband test”演示模式升级为压力测试。\n\nv1.3.2: 效果文本的行数上限从 3 行扩展到 6 行。\n\nv1.3.1: 修复设置界面中游戏状态名称/效果显示为方块(■)的问题。\n\nv1.3.0: 新增简体中文界面；新增弱化/正面效果独立显示开关。基于上游 xozpLe4f/DebuffBand v1.2.0 修改，遵循 AGPL-3.0。"
+  "Changelog": "v1.5.0: “大小”更名为“缩放”；新增“宽度”“高度”独立调节（50%~200%，文字与图标保持清晰、状态带随之伸缩，效果文字按新宽度自动折行）。\n\n/dband test 压力测试改为每次随机抽取状态（负面5+正面3），长短文字都有。\n\nv1.4.1: “隐藏游戏自带状态条”在 PvP 中也生效。\n\nv1.4.0: 新增“在 PvP 中也显示”开关（默认开启）。\n\nv1.3.3: “/dband test”演示模式升级为压力测试。\n\nv1.3.2: 效果文本的行数上限从 3 行扩展到 6 行。\n\nv1.3.1: 修复设置界面中游戏状态名称/效果显示为方块(■)的问题。\n\nv1.3.0: 新增简体中文界面；新增弱化/正面效果独立显示开关。基于上游 xozpLe4f/DebuffBand v1.2.0 修改，遵循 AGPL-3.0。"
 }

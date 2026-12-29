@@ -39,7 +39,7 @@ public sealed class Plugin : IDalamudPlugin, ISettingsHost
     private readonly DebuffTracker sampleTracker = new(BandList.LeavingMs);
     private readonly SeenDebuff[] sampleBuffer = new SeenDebuff[16];
     private readonly DebuffLog records = new();
-    private readonly SampleDebuffs fieldSample;
+    private SampleDebuffs fieldSample;
     private readonly ListFonts fonts;
     private readonly BandList list;
 
@@ -360,6 +360,8 @@ public sealed class Plugin : IDalamudPlugin, ISettingsHost
         {
             if (value == Testing) return;
             sampleTracker.Clear();
+            // 每次开启示例都重新随机抽一批。(v1.5.0)
+            if (value) fieldSample = SampleDebuffs.Stress(book);
             sampleSince = value ? NowMs : null;
         }
     }

@@ -34,7 +34,7 @@ internal sealed class BandList : IDisposable
     private readonly Dictionary<uint, (DebuffInfo Info, string[] Lines, float Width)> broken = [];
     private readonly Dictionary<uint, BandColor> colors = [];
     private readonly List<(BandRow Row, float Middle)> placed = [];
-    private (float Scale, int Lines) brokenFor;
+    private (float Scale, int Lines, float WidthScale) brokenFor;
 
     /// <summary>一覧の幅。拡大率 1 のとき。</summary>
     public float WidthOf(BandDesign design) => designs[(int)design].Width;
@@ -69,10 +69,10 @@ internal sealed class BandList : IDisposable
         var design = designs[(int)look.Design];
         Ready = design.Prepare(scale) && fonts.Ready;
         if (!Ready || rows.Count == 0) return null;
-        if (brokenFor != (scale, look.Lines))
+        if (brokenFor != (scale, look.Lines, look.WidthScale))
         {
             broken.Clear();
-            brokenFor = (scale, look.Lines);
+            brokenFor = (scale, look.Lines, look.WidthScale);
         }
 
         placed.Clear();
@@ -81,11 +81,11 @@ internal sealed class BandList : IDisposable
         {
             var gone = row.HiddenMs is { } hidden ? (nowMs - hidden) * look.Speed : -1.0;
             if (gone >= LeavingMs || book.Find(row.Id) is not { } info) continue;
-            var (lines, effectWidth) = LinesOf(info, scale, look.Lines);
+            var (lines, effectWidth) = LinesOf(info, scale, look.WidthScale, look.Lines);
             var band = new BandRow(row, info, lines, ColorOf(info), iconOf(info.IconFor(row.Stacks)))
             {
                 Shape = new BandShape(lines.Length, look.Lines == 0),
-                Width = design.Width * scale,
+                Width = design.Width * scale * look.WidthScale,
                 From = look.From,
                 To = look.To,
                 WithTime = look.WithTime && row.Total > 0f,
@@ -93,10 +93,11 @@ internal sealed class BandList : IDisposable
                 Gone = gone,
                 Again = (nowMs - row.ExtendedMs) * look.Speed,
                 Bumped = (nowMs - row.StackedMs) * look.Speed,
+                HeightScale = look.HeightScale,
             };
-            if (look.Centered) band = band with { Width = FitOf(design, band, effectWidth, scale) };
+            if (look.Centered) band = band with { Width = FitOf(design, band, effectWidth, scale) * look.WidthScale };
 
-            var room = (design.HeightOf(band.Shape, scale) + (design.Space * scale)) * OpenOf(band);
+            var room = ((design.HeightOf(band.Shape, scale) * band.HeightScale) + (design.Space * scale)) * OpenOf(band);
             placed.Add((band, total + (room / 2f)));
             total += room;
         }
@@ -107,7 +108,7 @@ internal sealed class BandList : IDisposable
         total += MoreHeight * scale * moreOpen;
 
         // 消えていく行を先に描き、残っている行の文字を隠さないようにする。
-        var half = design.Width * scale / 2f;
+        var half = design.Width * scale * look.WidthScale / 2f;
         var (left, top) = (anchor.X - half, anchor.Y - (total / 2f));
         for (var pass = 0; pass < 2; pass++)
         {
@@ -145,15 +146,16 @@ internal sealed class BandList : IDisposable
         return MathF.Min(design.Width * scale, text + ((design.Width - BandLayout.EffectWidth - (BandLayout.IconWidth - band.Shape.IconWidth)) * scale));
     }
 
-    private (string[] Lines, float Width) LinesOf(DebuffInfo info, float scale, int most)
+    private (string[] Lines, float Width) LinesOf(DebuffInfo info, float scale, float widthScale, int most)
     {
         // 伏せられていた名前と効果が分かると、中身の違う info に替わる。
         if (broken.TryGetValue(info.Id, out var known) && ReferenceEquals(known.Info, info)) return (known.Lines, known.Width);
         using (fonts.Push(ListFont.Effect))
         {
+            // 幅の倍率にも従って折り返す。帯を狭くすれば行が増え、広くすれば減る。
             var lines = info.Effect.Length == 0 || most == 0
                 ? []
-                : LineBreaker.Break(info.Effect, BandLayout.EffectWidth * scale, most, letter => ImGui.CalcTextSize(letter.ToString()).X);
+                : LineBreaker.Break(info.Effect, BandLayout.EffectWidth * scale * widthScale, most, letter => ImGui.CalcTextSize(letter.ToString()).X);
             var width = lines.Length == 0 ? 0f : lines.Max(line => ImGui.CalcTextSize(line).X);
             broken[info.Id] = (info, lines, width);
             return (lines, width);

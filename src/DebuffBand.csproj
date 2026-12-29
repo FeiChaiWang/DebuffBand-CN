@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Version>1.4.1</Version>
+    <Version>1.5.0</Version>
     <TargetFramework>net10.0-windows7.0</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
@@ -61,5 +61,15 @@
 
   <Target Name="CheckDalamudRuntime" BeforeTargets="BeforeBuild">
     <Error Condition="!Exists('$(DalamudRuntimeDir)\Dalamud.dll')" Text="找不到 $(DalamudRuntimeDir)\Dalamud.dll — 橙月更新后 Hooks 目录名变了，请把 csproj 里的 DalamudRuntimeDir 改成 %APPDATA%\XIVLauncherCN\addon\Hooks 下最新的目录" />
+  </Target>
+
+  <!-- 编译完自动拷到 dev 插件目录，Dalamud 开启 AutomaticReloading 后会检测文件变化自动热重载 -->
+  <PropertyGroup>
+    <DevPluginDir>D:\工具\bendi\DebuffBand</DevPluginDir>
+  </PropertyGroup>
+  <Target Name="CopyToDevPlugins" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(DevPluginDir)" />
+    <Copy SourceFiles="$(TargetDir)$(TargetName).deps.json" DestinationFolder="$(DevPluginDir)" />
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\DebuffBand.json" DestinationFolder="$(DevPluginDir)" />
   </Target>
 </Project>

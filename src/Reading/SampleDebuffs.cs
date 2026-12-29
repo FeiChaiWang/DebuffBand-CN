@@ -30,28 +30,37 @@ internal sealed class SampleDebuffs
     public static readonly SampleDebuffs StageOne = new(Stage.LoopSeconds, (1769, 0.4, 6.5f, 0, Never, Never));
 
     /// <summary>
-    /// 压力测试见本（v1.3.3）: 从游戏数据里挑效果文字最长的负面/正面状态各 4 个，
-    /// 错峰入场、带堆叠与刷新，用于确认多行多状态时的拥挤程度。/dband test 触发。
+    /// 压力测试见本（v1.3.3，v1.5.0 起随机化）: 每次从游戏数据里随机抽负面 5 个 + 正面 3 个，
+    /// 长短文字都有，错峰入场、带堆叠与刷新。/dband test 每开一次换一批。
     /// </summary>
     public static SampleDebuffs Stress(DebuffBook book)
     {
-        var picks = new List<(uint Id, int MaxStacks)>();
-        foreach (var isBuff in new[] { false, true })
+        var rng = new Random(Environment.TickCount);
+
+        (uint Id, int MaxStacks)[] Pick(bool isBuff, int count)
         {
-            foreach (var info in book.All
+            var pool = book.All
                 .Where(i => i.IsBuff == isBuff && !i.IsWithheld && i.Icon != 0 && !string.IsNullOrEmpty(i.Effect))
-                .OrderByDescending(i => i.Effect.Length).Take(4))
+                .Select(i => (i.Id, i.MaxStacks))
+                .ToArray();
+            // Fisher-Yates 洗牌后取前 count 个。
+            for (var i = pool.Length - 1; i > 0; i--)
             {
-                picks.Add((info.Id, info.MaxStacks));
+                var j = rng.Next(i + 1);
+                (pool[i], pool[j]) = (pool[j], pool[i]);
             }
+
+            return pool[..Math.Min(count, pool.Length)];
         }
+
+        var picks = Pick(false, 5).Concat(Pick(true, 3)).ToArray();
 
         var script = new List<(uint Id, double Born, float Seconds, int Stacks, double StackAt, double AgainAt)>();
         double last = 0;
-        for (var i = 0; i < picks.Count; i++)
+        for (var i = 0; i < picks.Length; i++)
         {
             var born = 0.8 + (i * 1.6);
-            var seconds = 7f + ((i % 4) * 2.5f);
+            var seconds = 6f + ((float)rng.NextDouble() * 8f);
             var stacks = picks[i].MaxStacks > 1 ? 2 : 0;
             var stackAt = stacks > 0 && (i % 2 == 0) ? born + (seconds * 0.4) : Never;
             var againAt = (i % 3 == 1) ? born + (seconds * 0.55) : Never;

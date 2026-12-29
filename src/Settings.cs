@@ -31,6 +31,11 @@ public sealed class Settings : IPluginConfiguration
     public const int MinSize = 40;
     public const int MaxSize = 300;
     public const int SizeStep = 5;
+    public const int MinScale = 50;
+    public const int MaxScale = 200;
+
+    /// <summary>高度只能放大不能缩小（缩小会挤压文字）。(v1.5.0)</summary>
+    public const int MinHeightScale = 100;
     public const int MinSpeed = 50;
     public const int MaxSpeed = 200;
     public const int SpeedStep = 10;
@@ -92,6 +97,12 @@ public sealed class Settings : IPluginConfiguration
     /// <summary>大きさ。%。</summary>
     public int Size { get; set; } = 100;
 
+    /// <summary>帯の幅の倍率 %。(v1.5.0)</summary>
+    public int WidthScale { get; set; } = 100;
+
+    /// <summary>帯の高さの倍率 %。(v1.5.0)</summary>
+    public int HeightScale { get; set; } = 100;
+
     public RowAlign Align { get; set; } = RowAlign.Left;
 
     /// <summary>入ってくる側。</summary>
@@ -115,6 +126,8 @@ public sealed class Settings : IPluginConfiguration
         Lines = Math.Clamp(Lines, 1, BandLayout.MaxLines);
         Seconds = Math.Clamp(Seconds, MinSeconds, MaxSeconds);
         Size = Math.Clamp(Size, MinSize, MaxSize);
+        WidthScale = Math.Clamp(WidthScale, MinScale, MaxScale);
+        HeightScale = Math.Clamp(HeightScale, MinHeightScale, MaxScale);
         Speed = Math.Clamp(Speed, MinSpeed, MaxSpeed);
         Limit = Math.Clamp(Limit, MinLimit, MaxLimit);
         Hidden = [.. (Hidden ?? []).Distinct()];
@@ -144,6 +157,6 @@ public sealed class Settings : IPluginConfiguration
     internal void ResetPlace()
     {
         var initial = new Settings();
-        (X, Y, Size, Align, From, To, Speed) = (initial.X, initial.Y, initial.Size, initial.Align, initial.From, initial.To, initial.Speed);
+        (X, Y, Size, WidthScale, HeightScale, Align, From, To, Speed) = (initial.X, initial.Y, initial.Size, initial.WidthScale, initial.HeightScale, initial.Align, initial.From, initial.To, initial.Speed);
     }
 }
