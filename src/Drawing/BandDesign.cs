@@ -19,7 +19,7 @@ public enum BandDesign
 /// <summary>どのデザインでも同じ寸法。拡大率 1 のときのピクセル。</summary>
 internal static class BandLayout
 {
-    public const int MaxLines = 3;
+    public const int MaxLines = 6;
     public const float EffectWidth = 360f;
 
     /// <summary>名前がこれより長ければ、文字を小さくして収める。日本語と英語の名前は、どれもこれより短い。</summary>
@@ -37,8 +37,12 @@ internal static class BandLayout
 /// <summary>行の形。効果の行数と、効果を出さない小さい形か。</summary>
 internal readonly record struct BandShape(int Lines, bool Small)
 {
-    /// <summary>ありうる形のすべて。<see cref="Index"/> の順。</summary>
-    public static readonly BandShape[] All = [new(0, false), new(1, false), new(2, false), new(3, false), new(0, true)];
+    /// <summary>ありうる形のすべて。<see cref="Index"/> の順。(v1.3.2: 行数上限を 3 から 6 へ)</summary>
+    public static readonly BandShape[] All =
+    [
+        new(0, false), new(1, false), new(2, false), new(3, false),
+        new(4, false), new(5, false), new(6, false), new(0, true),
+    ];
 
     public int Index => Small ? BandLayout.MaxLines + 1 : Lines;
 

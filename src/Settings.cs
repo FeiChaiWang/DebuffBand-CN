@@ -52,8 +52,8 @@ public sealed class Settings : IPluginConfiguration
     /// <summary>効果の文章を出すか。</summary>
     public bool Effect { get; set; } = true;
 
-    /// <summary>効果の行数の上限。</summary>
-    public int Lines { get; set; } = BandLayout.MaxLines;
+    /// <summary>効果の行数の上限。(既定は 3。BandLayout.MaxLines は 1.3.2 で 6 になったので、既定値は明示的に 3 のまま)</summary>
+    public int Lines { get; set; } = 3;
 
     /// <summary>残り時間の数字を出すか。</summary>
     public bool Time { get; set; } = true;

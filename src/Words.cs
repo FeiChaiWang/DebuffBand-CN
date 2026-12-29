@@ -115,7 +115,7 @@ internal static class Words
 
     public static string LineLimit => Say("行数の上限", "Maximum lines", "最大行数");
 
-    public static string[] LineNames => [Say("1行", "1 line", "1 行"), Say("2行", "2 lines", "2 行"), Say("3行", "3 lines", "3 行")];
+    public static string[] LineNames => [Say("1行", "1 line", "1 行"), Say("2行", "2 lines", "2 行"), Say("3行", "3 lines", "3 行"), Say("4行", "4 lines", "4 行"), Say("5行", "5 lines", "5 行"), Say("6行", "6 lines", "6 行")];
 
     public static string TimeNumber => Say("残り時間の数字", "Remaining time in numbers", "显示剩余时间数字");
 
