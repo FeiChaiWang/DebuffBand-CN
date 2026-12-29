@@ -12,6 +12,7 @@ internal sealed class SettingsWindow : Window
     /// <summary>ゲームの画面が小さいときに、窓のまわりに残すすき間。</summary>
     private const float Margin = 24f;
 
+    private readonly Settings settings;
     private readonly SettingsView view;
     private readonly UiFonts fonts;
     private readonly Func<(float ListScale, double NowMs)> moment;
@@ -20,9 +21,10 @@ internal sealed class SettingsWindow : Window
     /// <summary>窓の名前。### から後ろは、窓を見分けるための印なので、言語が変わっても同じにする。</summary>
     private static string Title => $"{Words.WindowTitle}###DebuffBandPanel";
 
-    public SettingsWindow(SettingsView view, UiFonts fonts, Func<(float ListScale, double NowMs)> moment)
+    public SettingsWindow(Settings settings, SettingsView view, UiFonts fonts, Func<(float ListScale, double NowMs)> moment)
         : base(Title)
     {
+        this.settings = settings;
         this.view = view;
         this.fonts = fonts;
         this.moment = moment;
@@ -37,13 +39,13 @@ internal sealed class SettingsWindow : Window
         SizeCondition = ImGuiCond.Always;
     }
 
-    /// <summary>設定画面の拡大率。衛月の全局縮小に追従せず、画面に収まる範囲で 1.0 を基準にする。(v1.6.1)
-    /// 布局は 1.0 設計なので、1 を超えると文字が重なる。</summary>
-    public static float FitScale()
+    /// <summary>設定画面の拡大率。衛月の全局縮小とは独立で、設定の「界面缩放」と画面の収まる範囲で決める。(v1.6.1)</summary>
+    public float FitScale()
     {
         var room = ImGui.GetMainViewport().Size - new Vector2(Margin * 2f);
         var fit = MathF.Min(room.X / SettingsView.Width, room.Y / SettingsView.Height);
-        return MathF.Round(Math.Clamp(MathF.Min(1f, fit), 0.5f, 1f), 2);
+        var want = settings.UiScale / 100f;
+        return MathF.Round(Math.Clamp(MathF.Min(want, fit), 0.5f, 3f), 2);
     }
 
     public override void PreDraw()

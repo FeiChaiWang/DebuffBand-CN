@@ -29,6 +29,8 @@ public sealed class Settings : IPluginConfiguration
     public const int MinHoldThreshold = 0;
     public const int MaxHoldThreshold = 3600;
     public const int HoldThresholdStep = 30;
+    public const int MinUiScale = 50;
+    public const int MaxUiScale = 300;
 
     // 帯は決まったピクセル数で描くので、同じ大きさでも、フルHDでは大きく、4Kでは小さく見える。どちらでも合わせられる範囲にする。
     public const int MinSize = 40;
@@ -83,6 +85,9 @@ public sealed class Settings : IPluginConfiguration
     /// <summary>「表示する時間」を適用する最短の合計時間（秒）。0 ですべて。永久状態は常に適用。(v1.5.0)</summary>
     public int HoldThreshold { get; set; } = 300;
 
+    /// <summary>設定画面の拡大率 %。衛月の全局縮小とは独立。(v1.6.1)</summary>
+    public int UiScale { get; set; } = 100;
+
     /// <summary>同時に出す数の上限。</summary>
     public int Limit { get; set; } = 8;
 
@@ -132,6 +137,7 @@ public sealed class Settings : IPluginConfiguration
         Lines = Math.Clamp(Lines, 1, BandLayout.MaxLines);
         Seconds = Math.Clamp(Seconds, MinSeconds, MaxSeconds);
         HoldThreshold = Math.Clamp(HoldThreshold, MinHoldThreshold, MaxHoldThreshold);
+        UiScale = Math.Clamp(UiScale, MinUiScale, MaxUiScale);
         Size = Math.Clamp(Size, MinSize, MaxSize);
         WidthScale = Math.Clamp(WidthScale, MinScale, MaxScale);
         HeightScale = Math.Clamp(HeightScale, MinHeightScale, MaxScale);

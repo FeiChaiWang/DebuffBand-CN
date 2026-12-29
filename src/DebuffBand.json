@@ -2,7 +2,7 @@
   "Author": "xozpLe4f",
   "Name": "DebuffBand",
   "InternalName": "DebuffBand",
-  "AssemblyVersion": "1.6.1.0",
+  "AssemblyVersion": "1.6.2.0",
   "MinimumDalamudVersion": "15.0.4.3",
   "Punchline": "Lists the debuffs on you with their names and effects. / 自分に付いたデバフの名前と効果を、画面に並べて表示します。",
   "Description": "Shows the icon, name, remaining time, and effect of every debuff on you as a list on your screen. It only changes what you see.\n\nType /dband to open the settings, where you can choose one of four designs and change the position, size, motion, and more. /dband off hides the list. You can switch between English and Japanese under \"language\".\n\n自分に付いたデバフのアイコン、名前、残り時間、効果を、画面に並べて表示します。変わるのは自分の画面の見た目だけです。\n\n「/dband」で設定画面を開き、4種類のデザイン、位置、大きさ、動きなどを選べます。「/dband off」で隠せます。言語は「language」で、日本語と英語を切り替えられます。",
@@ -16,5 +16,5 @@
   ],
   "RepoUrl": "https://github.com/xozpLe4f/DebuffBand",
   "IconUrl": "https://raw.githubusercontent.com/xozpLe4f/DebuffBand/main/images/icon.png",
-  "Changelog": "v1.6.1: 状态条与设置窗口不再跟随卫月全局缩放（全局缩放放大时设置窗口文字不再重叠），大小完全由插件自己的“缩放”滑条控制。\n\nv1.6.0: 新增“长时阈值”——长时（默认≥5分钟）、永久及伪时长状态（部队特效等游戏不报倒计时的）按设定秒数自动隐藏，战斗内短 debuff 不受影响。设置窗口支持滚轮滚动。\n\nv1.5.0: 缩放/宽度/高度独立调节；/dband test 随机抽状态。\n\nv1.4.x: PvP 显示开关、隐藏自带状态条 PvP 生效。\n\nv1.3.x: 简体中文界面、双开关、行数上限等。基于上游 xozpLe4f/DebuffBand v1.2.0 修改，遵循 AGPL-3.0。"
+  "Changelog": "v1.6.2: 样式页新增“界面缩放”——预设按钮(50%~200%)与滑条，设置窗口大小完全自主控制；内容页布局重排（三个开关移至左栏、底部文字下沉避让）。\n\nv1.6.1: 状态条与设置窗口（含字体）完全不跟随卫月全局字体缩放，字体按目标尺寸清晰渲染。\n\nv1.6.0: 新增“长时阈值”——长时（默认≥5分钟）、永久及伪时长状态（部队特效等游戏不报倒计时的）按设定秒数自动隐藏，战斗内短 debuff 不受影响。设置窗口支持滚轮滚动。\n\nv1.5.0: 缩放/宽度/高度独立调节；/dband test 随机抽状态。\n\nv1.4.x: PvP 显示开关、隐藏自带状态条 PvP 生效。\n\nv1.3.x: 简体中文界面、弱化/正面效果双开关、行数上限6行、状态文本方块修复等。基于上游 xozpLe4f/DebuffBand v1.2.0 修改，遵循 AGPL-3.0。"
 }

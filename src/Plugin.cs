@@ -110,7 +110,7 @@ public sealed class Plugin : IDalamudPlugin, ISettingsHost
             ex => log.Error(ex, "Could not prepare the art"));
         list = NewList(fonts);
         mini = NewList(miniFonts);
-        window = new SettingsWindow(new SettingsView(settings, list, mini, uiFonts, this), uiFonts, () => (ListScale, NowMs));
+        window = new SettingsWindow(settings, new SettingsView(settings, list, mini, uiFonts, this), uiFonts, () => (ListScale, NowMs));
         place = new PlaceView(settings, list, uiFonts, FinishPlacing);
         windows.AddWindow(window);
         standard = new StandardText(interop, log, records, () => NowMs, StandardText.FindFunction, StandardText.FindMyQueue);
@@ -238,8 +238,8 @@ public sealed class Plugin : IDalamudPlugin, ISettingsHost
             var (viewport, now) = (ImGui.GetMainViewport(), NowMs);
             if (place.Active)
             {
-                uiFonts.Use(SettingsWindow.FitScale());
-                place.Draw(viewport.Pos, viewport.Size, SettingsWindow.FitScale(), ListScale, now);
+                uiFonts.Use(window.FitScale());
+                place.Draw(viewport.Pos, viewport.Size, window.FitScale(), ListScale, now);
             }
             else
             {

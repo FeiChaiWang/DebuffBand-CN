@@ -43,7 +43,7 @@ internal static class Words
     private static string Say(string japanese, string english, string chinese) => Chinese ? chinese : English ? english : japanese;
 
     /// <summary>設定画面（Noto Sans CJK）で中文を出すために必要な、ASCII 以外の追加グリフ。</summary>
-    public const string ChineseGlyphs = "、。「」あいうえかがきくけこごさしすせそただっつてでとなにのはびへべほまみめもやよらりるれろわをんイエグゲザシジデドバビフプペムモョラルンー一上下不与丢並个中为久也了于仅今仍从他付以件任优会位体何余作你使例侧保個倒値值停像優先光入全关其具内再准减出分切列则初到前剩功加动効勒動勾化单即原参友取受变只可右合同名后向启味响回圆在场場增备复大央失好如字存定容宽对対将小少尝居展左已带帯幅并序度开式引弱当录影得态总恢想意態戏或战戦戻所才打抜拖拡持指按换排插撮支放效敌数整敵文新方无日时明星显時暂書替最有期未本束条板果枠查标样格框標模横次止正此歯残每比永決没法注流消渐減游準然版牌状独率环生用由画界留的益直知短确示离秒称章端简細終続線縁縦縮约纵线细经结续缩置群能自般色获藏行表被要見覧解計記設試語読調认记设试该调象负走超身車輪转轮载输边込达过近还这进退逐通速適部里重量金銘録铭错長长開間闪闭问间阈队附限隐隠面順页题飞飾高黄默齐齿（），：；";
+    public const string ChineseGlyphs = "、。「」あいうえかがきくけこごさしすせそただっつてでとなにのはびへべほまみめもやよらりるれろわをんイエグゲザシジデドバビフプペムモョラルンー一上下不与丢並个中为久也了于仅今仍从他付以件任优会位体何余作你使例侧保個倒値值停像優先光入全关其具内再准减出分切列则初到前剩功加动効勒動勾化单即原参友取受变口只可右合同名后向启味响回圆在场場增备复大央失好如字存定容宽对対将小少尝居展左已带帯幅并序度开式引弱当录影得态总恢想意態戏或战戦戻所才打抜拖拡持指按换排插撮支放效敌数整敵文新方无日时明星显時暂書替最有期未本束条板果枠查标样格框標模横次止正此歯残每比永決没法注流消渐減游準然版牌状独率环生用由画界留的益直知短确示离秒称窓窗章端简細終続線縁縦縮约纵线细经结续缩置群能自般色获藏行表被要見覧解計記設試語読調认记设试该调象负走超身車輪转轮载输边込达过近还这进退逐通速適部里重量金銘録铭错長长開間闪闭问间阈队附限隐隠面順页题飞飾高黄默齐齿（），：；";
 
     // ------------------------------------------------------------------
     // 帯
@@ -153,7 +153,10 @@ internal static class Words
 
     public static string Debuffs(int count) => Say($"{count} 個", $"{count}", $"{count} 个");
 
-    public static string NotShownIn => Say("PvP、ムービー、撮影モードでは表示しません。", "Not shown in PvP, cutscenes, or Group Pose.", "在过场动画与群像模式下不会显示；PvP 可用下方开关开启。");
+    /// <summary>长时阈值滑条下的短说明。(v1.6.1)</summary>
+    public static string HoldShortNote => Say("長い状態と永続はこの秒数で隠れます。", "Long and permanent statuses hide after the set seconds.", "长时与永久状态按秒数隐藏。");
+
+    public static string NotShownIn => Say("ムービー、撮影モードでは表示しません。", "Not shown in cutscenes or Group Pose.", "过场动画与群像模式下不会显示。");
 
     /// <summary>PvP でも表示する。(v1.4.0)</summary>
     public static string ShowPvP => Say("PvPでも表示する", "Show statuses in PvP too", "在 PvP 中也显示");
@@ -173,6 +176,12 @@ internal static class Words
     public static string PlaceAt(float x, float y) => Say($"横 {x:0} %、縦 {y:0} %", $"X {x:0}%, Y {y:0}%", $"横 {x:0} %，纵 {y:0} %");
 
     public static string Size => Say("拡大率", "Scale", "缩放");
+
+    /// <summary>設定画面の拡大率。(v1.6.1)</summary>
+    public static string UiScale => Say("画面の拡大率", "UI scale", "界面缩放");
+
+    /// <summary>設定画面の窓の大きさのスライダー。(v1.6.1)</summary>
+    public static string WindowSize => Say("窓の大きさ", "Window size", "窗口大小");
 
     /// <summary>帯の幅の倍率。(v1.5.0)</summary>
     public static string Width => Say("横幅", "Width", "宽度");

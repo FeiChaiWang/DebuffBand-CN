@@ -59,7 +59,7 @@ internal sealed class SettingsView(Settings settings, BandList list, BandList mi
     private const float Right = Width - 24f;
     private const float Column = 330f;
     private const float Second = Right - Column;
-    private const float Foot = Height - 28f;
+    private const float Foot = Height - 18f;
     private const float Radius = 14f;
 
     private enum Page
@@ -95,6 +95,7 @@ internal sealed class SettingsView(Settings settings, BandList list, BandList mi
     private float? sizeDraft;
     private float? widthDraft;
     private float? heightDraft;
+    private float? uiScaleDraft;
 
     /// <summary>変えたあと、まだ保存していない。操作している間は待ち、手を離したときに一度だけ保存する。</summary>
     private bool unsaved;
@@ -281,8 +282,8 @@ internal sealed class SettingsView(Settings settings, BandList list, BandList mi
     {
         const float gap = 14f;
         const float width = (Right - Left - gap) / 2f;
-        const float height = 184f;
-        const float picture = 112f;
+        const float height = 138f;
+        const float picture = 66f;
         cardRow[0].Remaining = 10f - (float)(now / 1000 % 8);
         for (var i = 0; i < Designs.Length; i++)
         {
@@ -302,6 +303,32 @@ internal sealed class SettingsView(Settings settings, BandList list, BandList mi
             if (!pressed || here) continue;
             settings.Design = design;
             Commit(0);
+        }
+
+        // 界面缩放：副标题 + 预设按钮 + 滑条，只影响设置窗口自身。(v1.6.1)
+        ui.Text(Left, Top + 344f, Words.UiScale, Theme.Text, UiFont.Heading);
+        const float pitch = 12f;
+        var presetWidth = (Right - Left - (6 * pitch)) / 6f;
+        var presets = new[] { 50, 75, 100, 125, 150, 200 };
+        for (var i = 0; i < presets.Length; i++)
+        {
+            var px = Left + (i * (presetWidth + pitch));
+            var value = presets[i];
+            if (ui.Button($"uiscale.{value}", Words.Percent(value), px, Top + 364f, presetWidth, 30f, strong: settings.UiScale == value))
+            {
+                settings.UiScale = value;
+                uiScaleDraft = null;
+                Commit(StageSample.Settled);
+            }
+        }
+
+        var uiScale = uiScaleDraft ?? settings.UiScale;
+        if (ui.Slider("uiscale", Words.WindowSize, Left, Top + 402f, Column, ref uiScale, Settings.MinUiScale, Settings.MaxUiScale, 5, Words.Percent(uiScale), out var uiReleased)) uiScaleDraft = uiScale;
+        if (uiReleased && uiScaleDraft is { } uiChosen)
+        {
+            settings.UiScale = (int)MathF.Round(uiChosen);
+            uiScaleDraft = null;
+            Commit(StageSample.Settled);
         }
     }
 
@@ -343,6 +370,25 @@ internal sealed class SettingsView(Settings settings, BandList list, BandList mi
         var problem = settings.HideStandard ? host.StandardProblem : null;
         ui.Paragraph(Left, Top + 307f, Column, problem ?? Words.HideStandardNote, problem is null ? Theme.Sub : Theme.Warn, 21f);
 
+        // 三个开关放左栏空闲区，右栏只留滑条。(v1.6.1)
+        if (ui.Switch("showdebuffs", Words.ShowDebuffsType, Left, Top + 356f, settings.ShowDebuffs))
+        {
+            settings.ShowDebuffs = !settings.ShowDebuffs;
+            Commit(StageSample.Settled);
+        }
+
+        if (ui.Switch("buffs", Words.ShowBuffs, Left, Top + 388f, settings.ShowBuffs))
+        {
+            settings.ShowBuffs = !settings.ShowBuffs;
+            Commit(StageSample.Settled);
+        }
+
+        if (ui.Switch("pvp", Words.ShowPvP, Left, Top + 420f, settings.ShowPvP))
+        {
+            settings.ShowPvP = !settings.ShowPvP;
+            Commit(StageSample.Settled);
+        }
+
         ui.Text(Second, Top + 30f, Words.HoldLabel, Theme.Sub, UiFont.Small);
         if (Choose("hold", Words.HoldNames, Second, Top + 46f, settings.Hold ? 1 : 0) is { } hold)
         {
@@ -350,41 +396,22 @@ internal sealed class SettingsView(Settings settings, BandList list, BandList mi
             Commit(0);
         }
 
-        // 两个模式各显示自己的滑条与说明，避免文字挤压下方控件。(v1.5.0)
+        // 紧凑排布：秒数滑条 + （仅"显示到效果结束"时）阈值滑条。(v1.6.1)
         Slide("seconds", Words.HoldSeconds, Second, Top + 110f, settings.Seconds, Settings.MinSeconds, Settings.MaxSeconds, Words.Seconds(settings.Seconds), value => settings.Seconds = value);
         float limitY;
         if (settings.Hold)
         {
-            ui.Paragraph(Second, Top + 170f, Column, Words.HoldNote, Theme.Sub, 21f);
             limitY = Top + 236f;
         }
         else
         {
             Slide("holdthreshold", Words.HoldThreshold, Second, Top + 172f, settings.HoldThreshold, Settings.MinHoldThreshold, Settings.MaxHoldThreshold, Words.HoldThresholdOf(settings.HoldThreshold), value => settings.HoldThreshold = value, Settings.HoldThresholdStep, StageSample.Settled);
-            ui.Paragraph(Second, Top + 234f, Column, Words.HoldAutoNote, Theme.Sub, 21f);
+            ui.Paragraph(Second, Top + 238f, Column, Words.HoldShortNote, Theme.Sub, 21f);
             limitY = Top + 296f;
         }
 
         Slide("limit", Words.DebuffLimit, Second, limitY, settings.Limit, Settings.MinLimit, Settings.MaxLimit, Words.Debuffs(settings.Limit), value => settings.Limit = value, from: StageSample.Settled);
         ui.Paragraph(Second, limitY + 60f, Column, Words.DebuffLimitNote, Theme.Sub, 21f);
-
-        if (ui.Switch("showdebuffs", Words.ShowDebuffsType, Second, limitY + 104f, settings.ShowDebuffs))
-        {
-            settings.ShowDebuffs = !settings.ShowDebuffs;
-            Commit(StageSample.Settled);
-        }
-
-        if (ui.Switch("buffs", Words.ShowBuffs, Second, limitY + 136f, settings.ShowBuffs))
-        {
-            settings.ShowBuffs = !settings.ShowBuffs;
-            Commit(StageSample.Settled);
-        }
-
-        if (ui.Switch("pvp", Words.ShowPvP, Second, limitY + 168f, settings.ShowPvP))
-        {
-            settings.ShowPvP = !settings.ShowPvP;
-            Commit(StageSample.Settled);
-        }
 
         ui.Text(Left, Foot, Words.NotShownIn, Theme.Sub, UiFont.Small);
         if (!ResetLink()) return;
