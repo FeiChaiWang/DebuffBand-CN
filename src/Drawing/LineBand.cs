@@ -63,7 +63,7 @@ internal sealed class LineBand(BandWords words, Func<IArtSheet, CancellationToke
         x += band.From * Slide * s * (1f - Motion.OutQuint(Motion.Part(age, 0, 520)));
         x += band.To * Slide * s * Motion.InCubic(Motion.Part(gone, 40, 360));
         x = MathF.Round(x);
-        var height = HeightOf(shape, s);
+        var height = HeightOf(shape, s) * band.HeightScale;
         var top = MathF.Round(cy - (height / 2f));
         var bottom = top + height;
         cy = top + (height / 2f);

@@ -67,20 +67,21 @@ internal sealed class PlateBand(IListFonts fonts, BandWords words, Func<IArtShee
         x += band.From * SlideIn * s * (1f - Motion.OutQuint(Motion.Part(age, 0, 520)));
         x += band.To * SlideOut * s * Motion.InCubic(Motion.Part(gone, 60, 360));
         x = MathF.Round(x);
-        var height = PlateLayout.HeightOf(shape, s);
+        var height = PlateLayout.HeightOf(shape, s) * band.HeightScale;
         var width = MathF.Round(band.Width);
         var y = MathF.Round(cy - (height / 2f));
         cy = y + (height / 2f);
         var images = ready.Sheet.ByShape[shape.Index];
         var stamp = new Stamp(draw, ready.Sheet, ready.Texture);
 
-        Stretch(stamp, images.Base, images, x, y, width, Paint.White, _ => alpha, 0f);
-        Stretch(stamp, images.Mask, images, x, y, width, band.Color.Main, at => alpha * Tint(at / width), 4f * s);
-        Stretch(stamp, images.Frame, images, x, y, width, Paint.White, _ => alpha, 0f);
+        var hs = band.HeightScale;
+        Stretch(stamp, images.Base, images, x, y, width, hs, Paint.White, _ => alpha, 0f);
+        Stretch(stamp, images.Mask, images, x, y, width, hs, band.Color.Main, at => alpha * Tint(at / width), 4f * s);
+        Stretch(stamp, images.Frame, images, x, y, width, hs, Paint.White, _ => alpha, 0f);
 
         // 付いたときと付け直されたときに、枠に沿って光が走る。
-        Shine(stamp, images, x, y, width, s, band.From, alpha, Motion.Part(age, 240, 980));
-        Shine(stamp, images, x, y, width, s, band.From, alpha, Motion.Part(band.Again, 0, 740));
+        Shine(stamp, images, x, y, width, hs, s, band.From, alpha, Motion.Part(age, 240, 980));
+        Shine(stamp, images, x, y, width, hs, s, band.From, alpha, Motion.Part(band.Again, 0, 740));
 
         var flare = MathF.Max(0f, 1f - (MathF.Abs((float)age - 420f) / 260f));
         flare = MathF.Max(flare, 1f - Motion.Part(band.Again, 0, 420));
@@ -104,15 +105,15 @@ internal sealed class PlateBand(IListFonts fonts, BandWords words, Func<IArtShee
     /// <summary>左のアイコンのあたりが濃く、右へ消えていく色。</summary>
     private static float Tint(float at) => at < 0.29f ? float.Lerp(0.46f, 0.2f, at / 0.29f) : 0.2f * MathF.Max(0f, 1f - ((at - 0.29f) / 0.43f));
 
-    private static void Shine(in Stamp stamp, in PlateImages images, float x, float y, float width, float s, int from, float alpha, float part)
+    private static void Shine(in Stamp stamp, in PlateImages images, float x, float y, float width, float hs, float s, int from, float alpha, float part)
     {
         if (part is <= 0f or >= 1f) return;
         var span = 130f * s;
         var travel = (width + (span * 2f)) * Motion.InOutCubic(part);
         var at = from > 0 ? width + span - travel : travel - span;
         float Near(float point) => MathF.Max(0f, 1f - (MathF.Abs(point - at) / span));
-        Stretch(stamp, images.Mask, images, x, y, width, new Vector3(1f, 0.965f, 0.863f), point => alpha * 0.2f * Near(point), 8f * s);
-        Stretch(stamp, images.Shine, images, x, y, width, Paint.White, point => alpha * Near(point), 8f * s);
+        Stretch(stamp, images.Mask, images, x, y, width, hs, new Vector3(1f, 0.965f, 0.863f), point => alpha * 0.2f * Near(point), 8f * s);
+        Stretch(stamp, images.Shine, images, x, y, width, hs, Paint.White, point => alpha * Near(point), 8f * s);
     }
 
     private static void Gem(in Stamp stamp, PlateSheet sheet, Vector2 at, float s, in BandColor color, float alpha, float flare)
@@ -176,7 +177,7 @@ internal sealed class PlateBand(IListFonts fonts, BandWords words, Func<IArtShee
     /// 銘板の画像を、左右の端の形を保ったまま width にのばして描く。
     /// alphaAt は、左の端からの距離に応じた濃さ。step が 0 より大きければ、その幅ごとに濃さを変える。
     /// </summary>
-    private static void Stretch(in Stamp stamp, Rectangle from, in PlateImages images, float x, float y, float width, Vector3 color, Func<float, float> alphaAt, float step)
+    private static void Stretch(in Stamp stamp, Rectangle from, in PlateImages images, float x, float y, float width, float hs, Vector3 color, Func<float, float> alphaAt, float step)
     {
         var (cap, margin) = (images.Cap, images.Margin);
         var (start, leftEnd, rightStart, end) = (-(float)margin, (float)cap, width - cap, width + margin);
@@ -195,7 +196,7 @@ internal sealed class PlateBand(IListFonts fonts, BandWords words, Func<IArtShee
                 if (at < leftEnd) (u0, u1) = (at + margin, next + margin);
                 else if (at < rightStart) u0 = u1 = margin + cap + ((from.Width - (margin * 2f) - (cap * 2f)) / 2f);
                 else (u0, u1) = (from.Width - (end - at), from.Width - (end - next));
-                stamp.Draw(RectangleF.FromLTRB(from.Left + u0, from.Top, from.Left + u1, from.Bottom), new Vector2(x + at, y - margin), new Vector2(x + next, y - margin + from.Height), color, alpha);
+                stamp.Draw(RectangleF.FromLTRB(from.Left + u0, from.Top, from.Left + u1, from.Bottom), new Vector2(x + at, y - (margin * hs)), new Vector2(x + next, y + (from.Height * hs) - (margin * hs)), color, alpha);
             }
 
             at = next;
