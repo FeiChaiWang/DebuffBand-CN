@@ -67,6 +67,9 @@ public sealed class Settings : IPluginConfiguration
     /// <summary>自分に付いたバフ(正面効果)も表示するか。(v1.3.0)</summary>
     public bool ShowBuffs { get; set; } = true;
 
+    /// <summary>PvP(戦場)でも表示するか。(v1.4.0) 上流では PvP 中は表示しない。</summary>
+    public bool ShowPvP { get; set; } = true;
+
     public int Seconds { get; set; } = 5;
 
     /// <summary>同時に出す数の上限。</summary>
@@ -134,7 +137,7 @@ public sealed class Settings : IPluginConfiguration
     internal void ResetContent()
     {
         var initial = new Settings();
-        (Effect, Lines, Time, Hold, Seconds, Limit, HideStandard, ShowDebuffs, ShowBuffs) = (initial.Effect, initial.Lines, initial.Time, initial.Hold, initial.Seconds, initial.Limit, initial.HideStandard, initial.ShowDebuffs, initial.ShowBuffs);
+        (Effect, Lines, Time, Hold, Seconds, Limit, HideStandard, ShowDebuffs, ShowBuffs, ShowPvP) = (initial.Effect, initial.Lines, initial.Time, initial.Hold, initial.Seconds, initial.Limit, initial.HideStandard, initial.ShowDebuffs, initial.ShowBuffs, initial.ShowPvP);
     }
 
     /// <summary>「位置と動き」のページを初期値に戻す。</summary>

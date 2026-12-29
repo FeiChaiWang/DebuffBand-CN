@@ -179,8 +179,8 @@ public sealed class Plugin : IDalamudPlugin, ISettingsHost
             if (sampleSince is { } since) sampleTracker.Update(fieldSample.At((now - since) / 1000, sampleBuffer), now);
             Watch(now);
 
-            // PvP では表示も記録もしない。
-            if (!client.IsLoggedIn || client.IsPvP)
+            // PvP では表示も記録もしない。ただし設定で有効なら表示する。(v1.4.0)
+            if (!client.IsLoggedIn || (client.IsPvP && !settings.ShowPvP))
             {
                 tracker.Clear();
                 return;

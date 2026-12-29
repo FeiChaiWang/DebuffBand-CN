@@ -43,7 +43,7 @@ internal static class Words
     private static string Say(string japanese, string english, string chinese) => Chinese ? chinese : English ? english : japanese;
 
     /// <summary>設定画面（Noto Sans CJK）で中文を出すために必要な、ASCII 以外の追加グリフ。</summary>
-    public const string ChineseGlyphs = "、。「」あいうえかがきくけこごさしすせそただっつてでとなにのはびへべほまみめもやよらりるれろわをんイエグゲザシジデドバビフプペムモョラルンー一上下不与丢並个中为也了于仅今仍从他付以件任优会位体何余作你使例侧保個倒値值停像優先光入全关其具内再准减出分切列初到前剩功加动効勒動勾化单即原参友取受变可右合同名后向启味响回圆在场場增备复大央失好如字存定容对将小少尝居展左已带帯并序度开式引弱当录影得态恢想意戏戻所打抜拖持指按换排插撮支放效敌数整敵文新方无日时明星显時暂書替最有期未本束条板果枠查标样格框標模横次止正此歯残每比決没法注流消渐減游準然版牌状独环用由画界留的益直知确示离秒称章端简細終続線縁縦縮约纵线细经结续缩置群能自般色获藏行表被要見覧解記設試語読調认记设试该调负走超身車輪转轮载输边込达过近还这进退逐通速部里重量金銘録铭错长開間闪闭问间队附限隐隠面順页题飞飾黄默齐齿（），：；";
+    public const string ChineseGlyphs = "、。「」あいうえかがきくけこごさしすせそただっつてでとなにのはびへべほまみめもやよらりるれろわをんイエグゲザシジデドバビフプペムモョラルンー一上下不与丢並个中为也了于仅今仍从他付以件任优会位体何余作你使例侧保個倒値值停像優先光入全关其具内再准减出分切列初到前剩功加动効勒動勾化单即原参友取受变可右合同名后向启味响回圆在场場增备复大央失好如字存定容对将小少尝居展左已带帯并序度开式引弱当录影得态恢想意戏战戦戻所打抜拖持指按换排插撮支放效敌数整敵文新方无日时明星显時暂書替最有期未本束条板果枠查标样格框標模横次止正此歯残每比決没法注流消渐減游準然版牌状独环用由画界留的益直知确示离秒称章端简細終続線縁縦縮约纵线细经结续缩置群能自般色获藏行表被要見覧解記設試語読調认记设试该调负走超身車輪转轮载输边込达过近还这进退逐通速部里重量金銘録铭错长開間闪闭问间队附限隐隠面順页题飞飾黄默齐齿（），：；";
 
     // ------------------------------------------------------------------
     // 帯
@@ -141,7 +141,10 @@ internal static class Words
 
     public static string Debuffs(int count) => Say($"{count} 個", $"{count}", $"{count} 个");
 
-    public static string NotShownIn => Say("PvP、ムービー、撮影モードでは表示しません。", "Not shown in PvP, cutscenes, or Group Pose.", "在 PvP、过场动画与群像模式下不会显示。");
+    public static string NotShownIn => Say("PvP、ムービー、撮影モードでは表示しません。", "Not shown in PvP, cutscenes, or Group Pose.", "在过场动画与群像模式下不会显示；PvP 可用下方开关开启。");
+
+    /// <summary>PvP でも表示する。(v1.4.0)</summary>
+    public static string ShowPvP => Say("PvP(戦場)でも表示する", "Show statuses in PvP too", "在 PvP（战场）中也显示");
 
     public static string ShowDebuffsType => Say("デバフ(弱化効果)を表示する", "Show debuffs", "显示弱化效果（负面）");
 

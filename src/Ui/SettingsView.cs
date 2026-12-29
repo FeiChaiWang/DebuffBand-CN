@@ -45,7 +45,7 @@ internal sealed class SettingsView(Settings settings, BandList list, BandList mi
 {
     /// <summary>拡大率が1のときの、画面の大きさ。</summary>
     public const float Width = 940f;
-    public const float Height = 690f;
+    public const float Height = 724f;
 
     /// <summary>デザインを選ぶ絵の、一覧の拡大率。</summary>
     public const float MiniScale = 0.64f;
@@ -332,6 +332,12 @@ internal sealed class SettingsView(Settings settings, BandList list, BandList mi
         if (ui.Switch("buffs", Words.ShowBuffs, Second, Top + 372f, settings.ShowBuffs))
         {
             settings.ShowBuffs = !settings.ShowBuffs;
+            Commit(StageSample.Settled);
+        }
+
+        if (ui.Switch("pvp", Words.ShowPvP, Second, Top + 404f, settings.ShowPvP))
+        {
+            settings.ShowPvP = !settings.ShowPvP;
             Commit(StageSample.Settled);
         }
 
