@@ -144,7 +144,7 @@ internal static class Words
     public static string NotShownIn => Say("PvP、ムービー、撮影モードでは表示しません。", "Not shown in PvP, cutscenes, or Group Pose.", "在过场动画与群像模式下不会显示；PvP 可用下方开关开启。");
 
     /// <summary>PvP でも表示する。(v1.4.0)</summary>
-    public static string ShowPvP => Say("PvP(戦場)でも表示する", "Show statuses in PvP too", "在 PvP（战场）中也显示");
+    public static string ShowPvP => Say("PvPでも表示する", "Show statuses in PvP too", "在 PvP 中也显示");
 
     public static string ShowDebuffsType => Say("デバフ(弱化効果)を表示する", "Show debuffs", "显示弱化效果（负面）");
 

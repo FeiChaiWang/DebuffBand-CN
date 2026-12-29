@@ -247,8 +247,8 @@ public sealed class Plugin : IDalamudPlugin, ISettingsHost
                     ImGui.GetBackgroundDrawList(), viewport.Pos + (viewport.Size * new Vector2(settings.X, settings.Y)), ListScale, BandLook.Of(settings),
                     hidden ? [] : OrderedRows(shown.Rows), now, shown.More);
 
-                // 今のデバフの一覧を描けている間だけ、標準の文字を消してよい。
-                if (!hidden && !Testing && list.Ready && client is { IsLoggedIn: true, IsPvP: false }) standard.Covered();
+                // 今のデバフの一覧を描けている間だけ、標準の文字を消してよい。(v1.4.1: PvP も設定に従う)
+                if (!hidden && !Testing && list.Ready && client is { IsLoggedIn: true } && (!client.IsPvP || settings.ShowPvP)) standard.Covered();
             }
 
             windows.Draw();
