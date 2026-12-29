@@ -3,7 +3,7 @@
     "Author": "xozpLe4f",
     "Name": "DebuffBand",
     "InternalName": "DebuffBand",
-    "AssemblyVersion": "1.3.2.0",
+    "AssemblyVersion": "1.3.3.0",
     "MinimumDalamudVersion": "15.0.4.3",
     "Description": "国服适配版 DebuffBand：在自己屏幕上以列表形式显示自身状态的图标、名称、剩余时间与效果。v1.3.0 新增简体中文界面与“同时显示正面效果”。基于 xozpLe4f/DebuffBand (AGPL-3.0) 修改。\n\nType /dband to open the settings. Language: 日本語 / English / 中文.",
     "ApplicableVersion": "any",
@@ -18,13 +18,13 @@
     ],
     "RepoUrl": "https://github.com/FeiChaiWang/DebuffBand-CN",
     "IconUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/FeiChaiWang/DebuffBand-CN/main/images/icon.png",
-    "Changelog": "v1.3.2: 效果文本行数上限 3→6 行，长效果说明不再轻易截断。\nv1.3.1: 修复设置界面游戏状态文本显示为方块(■)。\nv1.3.0: 新增简体中文界面；弱化/正面效果独立显示开关。基于上游 xozpLe4f/DebuffBand v1.2.0 (AGPL-3.0)。",
+    "Changelog": "v1.3.3: /dband test 升级为压力测试样例（8个长文本状态+堆叠+刷新，实测拥挤度）。\nv1.3.2: 效果文本行数上限 3→6 行。\nv1.3.1: 修复设置界面状态文本显示为方块(■)。\nv1.3.0: 简体中文界面；弱化/正面效果独立开关。基于上游 xozpLe4f/DebuffBand v1.2.0 (AGPL-3.0)。",
     "IsHide": false,
     "IsTestingExclusive": false,
-    "LastUpdate": 1798518253,
+    "LastUpdate": 1798519624,
     "DownloadCount": 0,
-    "DownloadLinkInstall": "https://gh-proxy.com/https://github.com/FeiChaiWang/DebuffBand-CN/releases/download/v1.3.2/DebuffBand.zip",
-    "DownloadLinkUpdate": "https://gh-proxy.com/https://github.com/FeiChaiWang/DebuffBand-CN/releases/download/v1.3.2/DebuffBand.zip",
-    "DownloadLinkTesting": "https://gh-proxy.com/https://github.com/FeiChaiWang/DebuffBand-CN/releases/download/v1.3.2/DebuffBand.zip"
+    "DownloadLinkInstall": "https://gh-proxy.com/https://github.com/FeiChaiWang/DebuffBand-CN/releases/download/v1.3.3/DebuffBand.zip",
+    "DownloadLinkUpdate": "https://gh-proxy.com/https://github.com/FeiChaiWang/DebuffBand-CN/releases/download/v1.3.3/DebuffBand.zip",
+    "DownloadLinkTesting": "https://gh-proxy.com/https://github.com/FeiChaiWang/DebuffBand-CN/releases/download/v1.3.3/DebuffBand.zip"
   }
 ]

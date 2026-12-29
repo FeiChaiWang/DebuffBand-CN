@@ -39,6 +39,7 @@ public sealed class Plugin : IDalamudPlugin, ISettingsHost
     private readonly DebuffTracker sampleTracker = new(BandList.LeavingMs);
     private readonly SeenDebuff[] sampleBuffer = new SeenDebuff[16];
     private readonly DebuffLog records = new();
+    private readonly SampleDebuffs fieldSample;
     private readonly ListFonts fonts;
     private readonly BandList list;
 
@@ -93,6 +94,7 @@ public sealed class Plugin : IDalamudPlugin, ISettingsHost
         gameIsJapanese = data.Language == ClientLanguage.Japanese;
         Words.Use(settings.Language, gameIsChinese, gameIsJapanese);
         book = new DebuffBook(data.GetExcelSheet<StatusSheet>());
+        fieldSample = SampleDebuffs.Stress(book);
         reader = new DebuffReader(book);
         fonts = new ListFonts(pluginInterface.UiBuilder);
         miniFonts = new ListFonts(pluginInterface.UiBuilder);
@@ -174,7 +176,7 @@ public sealed class Plugin : IDalamudPlugin, ISettingsHost
             standard.Want(settings.Enabled && settings.HideStandard);
             BandLook.Apply(settings, tracker);
             BandLook.Apply(settings, sampleTracker);
-            if (sampleSince is { } since) sampleTracker.Update(SampleDebuffs.Field.At((now - since) / 1000, sampleBuffer), now);
+            if (sampleSince is { } since) sampleTracker.Update(fieldSample.At((now - since) / 1000, sampleBuffer), now);
             Watch(now);
 
             // PvP では表示も記録もしない。
