@@ -89,8 +89,6 @@ internal sealed class SettingsView(Settings settings, BandList list, BandList mi
 
     /// <summary>スライダーを動かしている途中の大きさ。文字の画像を何度も作り直さないよう、離したときに決める。</summary>
     private float? sizeDraft;
-    private float? widthDraft;
-    private float? heightDraft;
 
     /// <summary>変えたあと、まだ保存していない。操作している間は待ち、手を離したときに一度だけ保存する。</summary>
     private bool unsaved;
@@ -106,8 +104,6 @@ internal sealed class SettingsView(Settings settings, BandList list, BandList mi
         overRows = false;
         if (unsaved) Save();
         sizeDraft = null;
-        widthDraft = null;
-        heightDraft = null;
     }
 
     /// <summary>今の ImGui の窓に描く。listScale は、ゲーム画面の一覧の拡大率。</summary>
@@ -263,7 +259,7 @@ internal sealed class SettingsView(Settings settings, BandList list, BandList mi
             ui.Fill(left, top, width, height, Theme.Plate, 10f);
             ui.Fill(left, top, width, picture, Theme.Sky, 10f, ImDrawFlags.RoundCornersTop);
             ui.List.PushClipRect(ui.At(left, top), ui.At(left + width, top + picture), true);
-            mini.Draw(ui.List, ui.At(left + (width / 2f), top + (picture / 2f)), MiniScale * ui.Scale, new BandLook(design, 1, true, false, 1, 1, 1f, 1f, 1f), cardRow, now);
+            mini.Draw(ui.List, ui.At(left + (width / 2f), top + (picture / 2f)), MiniScale * ui.Scale, new BandLook(design, 1, true, false, 1, 1, 1f), cardRow, now);
             ui.List.PopClipRect();
             ui.Text(left + 16f, top + picture + 24f, Words.NameOf(design), Theme.Text);
             ui.Text(left + 16f, top + picture + 48f, Words.NoteOf(design), Theme.Sub, UiFont.Small);
@@ -370,26 +366,8 @@ internal sealed class SettingsView(Settings settings, BandList list, BandList mi
             Commit(StageSample.Settled);
         }
 
-        var width = widthDraft ?? settings.WidthScale;
-        if (ui.Slider("widthscale", Words.Width, Left, Top + 178f, Column, ref width, Settings.MinScale, Settings.MaxScale, Settings.SizeStep, Words.Percent(width), out var widthReleased)) widthDraft = width;
-        if (widthReleased && widthDraft is { } chosenWidth)
-        {
-            settings.WidthScale = (int)MathF.Round(chosenWidth);
-            widthDraft = null;
-            Commit(StageSample.Settled);
-        }
-
-        var height = heightDraft ?? settings.HeightScale;
-        if (ui.Slider("heightscale", Words.Height, Left, Top + 230f, Column, ref height, Settings.MinScale, Settings.MaxScale, Settings.SizeStep, Words.Percent(height), out var heightReleased)) heightDraft = height;
-        if (heightReleased && heightDraft is { } chosenHeight)
-        {
-            settings.HeightScale = (int)MathF.Round(chosenHeight);
-            heightDraft = null;
-            Commit(StageSample.Settled);
-        }
-
-        ui.Text(Left, Top + 292f, Words.Align, Theme.Sub, UiFont.Small);
-        if (Choose("align", Words.AlignNames, Left, Top + 308f, settings.Align == RowAlign.Center ? 1 : 0) is { } align)
+        ui.Text(Left, Top + 187f, Words.Align, Theme.Sub, UiFont.Small);
+        if (Choose("align", Words.AlignNames, Left, Top + 203f, settings.Align == RowAlign.Center ? 1 : 0) is { } align)
         {
             settings.Align = align == 1 ? RowAlign.Center : RowAlign.Left;
             Commit(StageSample.Settled);
@@ -415,8 +393,6 @@ internal sealed class SettingsView(Settings settings, BandList list, BandList mi
         if (!ResetLink()) return;
         settings.ResetPlace();
         sizeDraft = null;
-        widthDraft = null;
-        heightDraft = null;
         Commit(0);
     }
 

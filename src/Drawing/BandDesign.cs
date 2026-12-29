@@ -65,9 +65,6 @@ internal readonly record struct BandRow(DebuffRow Row, DebuffInfo Info, string[]
     /// <summary>帯の幅。画面のピクセル。</summary>
     public float Width { get; init; }
 
-    /// <summary>帯の高さの倍率。文字やアイコンの大きさは変わらない。(v1.5.0)</summary>
-    public float HeightScale { get; init; } = 1f;
-
     /// <summary>入ってくる側。右なら 1、左なら -1。</summary>
     public int From { get; init; }
 

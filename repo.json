@@ -3,7 +3,7 @@
     "Author": "xozpLe4f",
     "Name": "DebuffBand",
     "InternalName": "DebuffBand",
-    "AssemblyVersion": "1.5.0.0",
+    "AssemblyVersion": "1.4.1.0",
     "MinimumDalamudVersion": "15.0.4.3",
     "Description": "国服适配版 DebuffBand：在自己屏幕上以列表形式显示自身状态的图标、名称、剩余时间与效果。v1.3.0 新增简体中文界面与“同时显示正面效果”。基于 xozpLe4f/DebuffBand (AGPL-3.0) 修改。\n\nType /dband to open the settings. Language: 日本語 / English / 中文.",
     "ApplicableVersion": "any",
@@ -18,13 +18,13 @@
     ],
     "RepoUrl": "https://github.com/FeiChaiWang/DebuffBand-CN",
     "IconUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/FeiChaiWang/DebuffBand-CN/main/images/icon.png",
-    "Changelog": "v1.5.0: “大小”更名为“缩放”；新增“宽度”“高度”独立调节（50%~200%）。\\nv1.4.1: “隐藏游戏自带状态条”在 PvP 中也生效。\\nv1.4.0: 新增“在 PvP 中也显示”开关。\\nv1.3.3: /dband test 压力测试样例。\\nv1.3.2: 效果文本行数上限 3→6 行。\\nv1.3.1: 修复设置界面状态文本显示为方块(■)。\\nv1.3.0: 简体中文界面；弱化/正面效果独立开关。基于上游 xozpLe4f/DebuffBand v1.2.0 (AGPL-3.0)。",
+    "Changelog": "v1.4.1: “隐藏游戏自带状态条”在 PvP 中也生效。\\nv1.4.0: 新增“在 PvP 中也显示”开关（默认开启）。\\nv1.3.3: /dband test 压力测试样例。\\nv1.3.2: 效果文本行数上限 3→6 行。\\nv1.3.1: 修复设置界面状态文本显示为方块(■)。\\nv1.3.0: 简体中文界面；弱化/正面效果独立开关。基于上游 xozpLe4f/DebuffBand v1.2.0 (AGPL-3.0)。",
     "IsHide": false,
     "IsTestingExclusive": false,
-    "LastUpdate": 1798538994,
+    "LastUpdate": 1798537665,
     "DownloadCount": 0,
-    "DownloadLinkInstall": "https://gh-proxy.com/https://github.com/FeiChaiWang/DebuffBand-CN/releases/download/v1.5.0/DebuffBand.zip",
-    "DownloadLinkUpdate": "https://gh-proxy.com/https://github.com/FeiChaiWang/DebuffBand-CN/releases/download/v1.5.0/DebuffBand.zip",
-    "DownloadLinkTesting": "https://gh-proxy.com/https://github.com/FeiChaiWang/DebuffBand-CN/releases/download/v1.5.0/DebuffBand.zip"
+    "DownloadLinkInstall": "https://gh-proxy.com/https://github.com/FeiChaiWang/DebuffBand-CN/releases/download/v1.4.1/DebuffBand.zip",
+    "DownloadLinkUpdate": "https://gh-proxy.com/https://github.com/FeiChaiWang/DebuffBand-CN/releases/download/v1.4.1/DebuffBand.zip",
+    "DownloadLinkTesting": "https://gh-proxy.com/https://github.com/FeiChaiWang/DebuffBand-CN/releases/download/v1.4.1/DebuffBand.zip"
   }
 ]
