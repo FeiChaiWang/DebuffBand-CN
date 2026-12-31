@@ -5,6 +5,7 @@ using System.Numerics;
 using System.Threading;
 using System.Threading.Tasks;
 using Dalamud.Bindings.ImGui;
+using ImGuiHelpers = Dalamud.Interface.Utility.ImGuiHelpers;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Textures.TextureWraps;
 using DebuffBand.Reading;
@@ -42,6 +43,7 @@ internal sealed class BandList : IDisposable
 
     /// <summary>前の <see cref="Draw"/> で、書体と画像がそろっていたか。行がないだけのときも true。</summary>
     public bool Ready { get; private set; }
+
 
     public BandList(
         DebuffBook book, IListFonts fonts, Func<uint, IDalamudTextureWrap?> iconOf, Func<uint, IconPixels?> pixelsOf,

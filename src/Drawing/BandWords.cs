@@ -2,7 +2,7 @@ using System;
 using System.Globalization;
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
-using Dalamud.Interface.Utility;
+using ImGuiHelpers = Dalamud.Interface.Utility.ImGuiHelpers;
 
 namespace DebuffBand.Drawing;
 

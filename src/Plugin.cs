@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.Linq;
 using System.IO;
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
@@ -128,21 +129,35 @@ public sealed class Plugin : IDalamudPlugin, ISettingsHost
 
     public void Dispose()
     {
-        pluginInterface.UiBuilder.OpenMainUi -= OpenSettings;
-        pluginInterface.UiBuilder.OpenConfigUi -= OpenSettings;
-        pluginInterface.UiBuilder.Draw -= OnDraw;
-        framework.Update -= OnUpdate;
-        standard.Dispose();
+        // 熱再読み込みのときに一つでも失敗すると後全部が飛ぶ(=古いインスタンスが描き続ける)ので、
+        // 一つずつ独立に失敗を飲んで、必ず全部の解除を試す。(v1.7.0)
+        foreach (var (name, action) in new (string, Action)[]
+        {
+            ("OpenMainUi", () => pluginInterface.UiBuilder.OpenMainUi -= OpenSettings),
+            ("OpenConfigUi", () => pluginInterface.UiBuilder.OpenConfigUi -= OpenSettings),
+            ("Draw", () => pluginInterface.UiBuilder.Draw -= OnDraw),
+            ("framework.Update", () => framework.Update -= OnUpdate),
+            ("standard", () => standard.Dispose()),
+            ("command", () => { if (commandRegistered) commands.RemoveHandler(CommandName); }),
+            ("windows", () => windows.RemoveAllWindows()),
+            ("save", () => { if (recentChanged) Save(); }),
+            ("list", () => list.Dispose()),
+            ("mini", () => mini.Dispose()),
+            ("fonts", () => fonts.Dispose()),
+            ("miniFonts", () => miniFonts.Dispose()),
+            ("uiFonts", () => uiFonts.Dispose()),
+        })
+        {
+            try
+            {
+                action();
+            }
+            catch (Exception ex)
+            {
+                log.Error(ex, "Dispose step {Name} failed; continuing", name);
+            }
+        }
 
-        // 他のプラグインのコマンドを消さないよう、自分で登録できたときだけ外す。
-        if (commandRegistered) commands.RemoveHandler(CommandName);
-        windows.RemoveAllWindows();
-        if (recentChanged) Save();
-        list.Dispose();
-        mini.Dispose();
-        fonts.Dispose();
-        miniFonts.Dispose();
-        uiFonts.Dispose();
         log.Information("DebuffBand unloaded");
     }
 
@@ -245,12 +260,13 @@ public sealed class Plugin : IDalamudPlugin, ISettingsHost
             {
                 var shown = Testing ? sampleTracker : tracker;
                 var hidden = !Testing && (!settings.Enabled || BetweenAreas || Watching);
+                var final = hidden ? [] : OrderedRows(shown.Rows);
                 list.Draw(
                     ImGui.GetBackgroundDrawList(), viewport.Pos + (viewport.Size * new Vector2(settings.X, settings.Y)), ListScale, BandLook.Of(settings),
-                    hidden ? [] : OrderedRows(shown.Rows), now, shown.More);
+                    final, now, shown.More);
 
-                // 今のデバフの一覧を描けている間だけ、標準の文字を消してよい。(v1.4.1: PvP も設定に従う)
-                if (!hidden && !Testing && list.Ready && client is { IsLoggedIn: true } && (!client.IsPvP || settings.ShowPvP)) standard.Covered();
+                // 今のデバフの一覧を描けている間だけ、標準の文字を消してよい。(v1.4.1: PvP も設定に従う / v1.7.0: 見本表示中も消す)
+                if (!hidden && list.Ready && client is { IsLoggedIn: true } && (!client.IsPvP || settings.ShowPvP)) standard.Covered();
             }
 
             windows.Draw();
@@ -260,6 +276,7 @@ public sealed class Plugin : IDalamudPlugin, ISettingsHost
             Report(ex, "Drawing");
         }
     }
+
 
     /// <summary>状態の名前と効果(ゲームのデータ)に使われている文字を集める。設定画面の書体に足すため。</summary>
     private string GameGlyphs()
@@ -276,20 +293,38 @@ public sealed class Plugin : IDalamudPlugin, ISettingsHost
         return new string([.. chars]);
     }
 
-    /// <summary>並び順を組み替える:デバフ(付いた順)のあとにバフ(付いた順)。表示/非表示は IsMuted が担当。</summary>
+    /// <summary>並び順を組み替える:デバフ(付いた順)のあとにバフ(付いた順)。注目したものはそれぞれのグループの一番上に置く。表示/非表示は IsMuted が担当。(v1.7.0)</summary>
     private IReadOnlyList<DebuffRow> OrderedRows(IReadOnlyList<DebuffRow> rows)
     {
         orderedRows.Clear();
+        List<DebuffRow>? debuffs = null;
         List<DebuffRow>? buffs = null;
         foreach (var row in rows)
         {
             if (book.Find(row.Id) is not { } info) continue;
             if (info.IsBuff) (buffs ??= []).Add(row);
-            else orderedRows.Add(row);
+            else (debuffs ??= []).Add(row);
         }
 
-        if (buffs is not null) orderedRows.AddRange(buffs);
+        Append(debuffs);
+        Append(buffs);
         return orderedRows;
+
+        void Append(List<DebuffRow>? source)
+        {
+            if (source is null) return;
+            if (settings.Watch.Count == 0)
+            {
+                orderedRows.AddRange(source);
+                return;
+            }
+
+            // 注目だけを先に、付いた順を保ったまま。
+            foreach (var row in source)
+                if (settings.Watch.Contains(book.KindOf(row.Id))) orderedRows.Add(row);
+            foreach (var row in source)
+                if (!settings.Watch.Contains(book.KindOf(row.Id))) orderedRows.Add(row);
+        }
     }
 
     private void Report(Exception ex, string where)
@@ -394,7 +429,13 @@ public sealed class Plugin : IDalamudPlugin, ISettingsHost
         switch (arguments.Trim().ToLowerInvariant())
         {
             case "":
-                if (window.IsOpen) window.IsOpen = false;
+                if (place.Active)
+                {
+                    // 放置模式下输入 /dband = 退出放置并回到设置窗口。(v1.6.3)
+                    place.Cancel();
+                    window.IsOpen = true;
+                }
+                else if (window.IsOpen) window.IsOpen = false;
                 else OpenSettings();
                 break;
             case "on":

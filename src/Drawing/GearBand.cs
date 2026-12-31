@@ -75,7 +75,7 @@ internal sealed class GearBand(BandWords words, Func<IArtSheet, CancellationToke
         var stamp = new Stamp(draw, ready.Sheet, ready.Texture);
         var center = new Vector2(x + (GearLayout.Center * g), cy);
         var pull = Motion.OutQuint(Motion.Part(age, 330, 760)) * (1f - Motion.InOutCubic(Motion.Part(gone, 0, 260)));
-        if (pull > 0f) Panel(stamp, ready.Sheet, band, center, x + band.Width, HeightOf(band.Shape, s), radius, s, alpha, angle, pull);
+        if (pull > 0f) Panel(stamp, ready.Sheet, band, center, x + band.Width, HeightOf(band.Shape, s) * band.HeightScale, radius, s, alpha, angle, pull);
         Wheel(stamp, ready.Sheet, band, center + new Vector2(travel, 0f), g, alpha, angle);
 
         var visible = alpha * Motion.Part(age, 460, 720) * (1f - Motion.Part(gone, 0, 140));

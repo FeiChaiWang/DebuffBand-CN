@@ -55,7 +55,7 @@ internal sealed class StarBand(BandWords words, Func<IArtSheet, CancellationToke
 
         x = MathF.Round(x);
         cy = MathF.Round(cy);
-        var (width, height) = (band.Width, (float)HeightOf(shape, s));
+        var (width, height) = (band.Width, (float)HeightOf(shape, s) * band.HeightScale);
         var open = Motion.OutQuint(Motion.Part(age, 130, 520)) * (1f - Motion.InOutCubic(Motion.Part(gone, 40, 300)));
 
         // 線は、入るときは From の側から走り込み、消えるときは To の側へ抜ける。

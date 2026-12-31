@@ -1,13 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Version>1.6.2</Version>
+    <Version>1.7.0</Version>
     <TargetFramework>net10.0-windows7.0</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <!-- 对国服卫月本地运行时编译：引用本机 DLL，绕开已失效的 xivplugins NuGet 源。
          注意：橙月更新会更换 Hooks 目录名，编译报错找不到 Dalamud.dll 时，改成 addon\Hooks 下最新的目录 -->
-    <DalamudRuntimeDir>C:\Users\admin\AppData\Roaming\XIVLauncherCN\addon\Hooks\26-12-29-01</DalamudRuntimeDir>
+    <DalamudRuntimeDir>C:\Users\admin\AppData\Roaming\XIVLauncherCN\addon\Hooks\26-12-30-02</DalamudRuntimeDir>
     <PathMap>$(MSBuildProjectDirectory)=/DebuffBand</PathMap>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>

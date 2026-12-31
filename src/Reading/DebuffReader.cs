@@ -19,6 +19,17 @@ internal sealed class DebuffReader(DebuffBook book)
 
             // 時間の決まっていないものは 0 や負の値になることがある。
             var remaining = float.IsFinite(status.RemainingTime) ? Math.Max(0f, status.RemainingTime) : 0f;
+
+            // ゲームは同じ状態を二重に報告することがある。重複は初めの一つだけ取る。(v1.7.0)
+            var dup = false;
+            for (var j = 0; j < count; j++)
+            {
+                if (buffer[j].Id != info.Id || buffer[j].SourceId != status.SourceId) continue;
+                dup = true;
+                break;
+            }
+
+            if (dup) continue;
             buffer[count++] = new SeenDebuff(info.Id, status.SourceId, remaining, status.Param, info.MaxStacks > 1 ? status.Param & 0xFF : 0);
         }
 

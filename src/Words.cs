@@ -43,7 +43,7 @@ internal static class Words
     private static string Say(string japanese, string english, string chinese) => Chinese ? chinese : English ? english : japanese;
 
     /// <summary>設定画面（Noto Sans CJK）で中文を出すために必要な、ASCII 以外の追加グリフ。</summary>
-    public const string ChineseGlyphs = "、。「」あいうえかがきくけこごさしすせそただっつてでとなにのはびへべほまみめもやよらりるれろわをんイエグゲザシジデドバビフプペムモョラルンー一上下不与丢並个中为久也了于仅今仍从他付以件任优会位体何余作你使例侧保個倒値值停像優先光入全关其具内再准减出分切列则初到前剩功加动効勒動勾化单即原参友取受变口只可右合同名后向启味响回圆在场場增备复大央失好如字存定容宽对対将小少尝居展左已带帯幅并序度开式引弱当录影得态总恢想意態戏或战戦戻所才打抜拖拡持指按换排插撮支放效敌数整敵文新方无日时明星显時暂書替最有期未本束条板果枠查标样格框標模横次止正此歯残每比永決没法注流消渐減游準然版牌状独率环生用由画界留的益直知短确示离秒称窓窗章端简細終続線縁縦縮约纵线细经结续缩置群能自般色获藏行表被要見覧解計記設試語読調认记设试该调象负走超身車輪转轮载输边込达过近还这进退逐通速適部里重量金銘録铭错長长開間闪闭问间阈队附限隐隠面順页题飞飾高黄默齐齿（），：；";
+    public const string ChineseGlyphs = "—、。「」あいうえかがきくけこごさしじすせそただっつてでとなにのはびへべほまみめもやよらりるれろわをんイエオクグゲザシジスダチッデドバビフプペムモョラリルンー一上下不与丢並个中为久也了于仅今仍从他付以件任优会位体何余作你使例供侧保個倒値值停側像優先光入全关其具典内再准减出击分切列则初到前剩功加动効勒動勾化单即原参友取受变口只可右合同名后向启味响回圆在场場增备复外大央失好如始字存定实実容宽对対将小少尝居届展左已带帯幅并序应度开式引弱当录影従得态总恢想意態戏或战戦戻所才打抜抽拖拡持指按换排插撮支收放效敌数整敵文新方无日时明星是显時暂書替最有期未本机束条来板果枠查标样格框標模横次止正此歯残每比永決沉没法注流消渐減游準灰点然版牌物状独率环现生用由画界留番的益目直真知短确確示离秒称移稳穿窓窗章端简精細終続線縁縦縮约纵线细经结给续缩置群能自般色获藏行表被要見覧览解計記設試語読調认记设试该调象负走超身車輪转轮载输边込达过近还这进退透逐通速違適那部里重量金銘録铭错長长開間闪闭问间阈队附际限除随隐際隠面順页预题风飞飾高黄黒默齐齿（），：；";
 
     // ------------------------------------------------------------------
     // 帯
@@ -63,7 +63,7 @@ internal static class Words
 
     public static string WindowTitle => Say("DebuffBand 設定", "DebuffBand Settings", "DebuffBand 设置");
 
-    public static string ShowDebuffs => Say("デバフを表示する", "Show my debuffs", "显示弱化效果列表");
+    public static string ShowDebuffs => Say("状態を表示", "Show statuses", "显示状态");
 
     public static string DesignPage => Say("デザイン", "Design", "样式");
 
@@ -71,7 +71,7 @@ internal static class Words
 
     public static string PlacePage => Say("位置と動き", "Position & motion", "位置与动画");
 
-    public static string HidePage => Say("隠すデバフ", "Hidden debuffs", "隐藏的状态");
+    public static string HidePage => Say("状態", "Statuses", "状态");
 
     public static string TryOnScreen => Say("ゲーム画面で試す", "Try it on screen", "在游戏画面中试用");
 
@@ -154,7 +154,22 @@ internal static class Words
     public static string Debuffs(int count) => Say($"{count} 個", $"{count}", $"{count} 个");
 
     /// <summary>长时阈值滑条下的短说明。(v1.6.1)</summary>
+    /// <summary>关注按钮。(v1.7.0)</summary>
+    public static string Watch => Say("注目", "Watch", "关注");
+
+    /// <summary>已关注状态。(v1.7.0)</summary>
+    public static string Unwatch => Say("注目中", "Watching", "已关注");
+
     public static string HoldShortNote => Say("長い状態と永続はこの秒数で隠れます。", "Long and permanent statuses hide after the set seconds.", "长时与永久状态按秒数隐藏。");
+
+
+
+
+
+
+
+
+
 
     public static string NotShownIn => Say("ムービー、撮影モードでは表示しません。", "Not shown in cutscenes or Group Pose.", "过场动画与群像模式下不会显示。");
 
@@ -179,6 +194,12 @@ internal static class Words
 
     /// <summary>設定画面の拡大率。(v1.6.1)</summary>
     public static string UiScale => Say("画面の拡大率", "UI scale", "界面缩放");
+
+    /// <summary>界面风格选项。(v1.7.0)</summary>
+    public static string[] LookNames => [Say("従来", "Classic", "经典"), Say("黒灰", "Calm", "沉稳")];
+
+    /// <summary>界面风格标签。(v1.7.0)</summary>
+    public static string LookLabel => Say("見た目", "Look", "风格");
 
     /// <summary>設定画面の窓の大きさのスライダー。(v1.6.1)</summary>
     public static string WindowSize => Say("窓の大きさ", "Window size", "窗口大小");
@@ -221,7 +242,7 @@ internal static class Words
     // 隠すデバフ
     // ------------------------------------------------------------------
 
-    public static string HideNote => Say("最近自分に付いたデバフが、新しい順に並びます。隠したデバフは、いつもここに残ります。", "Debuffs you had recently, newest first. The ones you hide always stay in this list.", "最近获得的弱化效果将按时间倒序排列，被隐藏的效果会一直保留在此列表中。");
+    public static string HideNote => Say("最近付いた状態が新しい順に並びます。隠したものはここに残ります。「注目」したものは、出ると帯の一番上に置かれます。", "Recent statuses, newest first. Hidden ones stay here. Watched ones go to the top of the band.", "最近获得的状态按时间倒序排列，被隐藏的会一直保留在此列表中；点「关注」的状态出现时会排到状态条最上方。");
 
     public static string HideEmpty => Say("まだ何もありません。デバフが付くと、ここに並びます。", "Nothing here yet. Debuffs will be listed here once you get them.", "这里还没有任何内容，附加弱化效果后会显示在这里。");
 
@@ -259,7 +280,7 @@ internal static class Words
 
     public static string Stopped => Say("エラーが続いたため、表示を止めました。プラグインを読み込み直すまで、このままです。", "Stopped because errors kept happening. The list stays off until the plugin is reloaded.", "由于持续出错，显示已停止，重新加载插件前将保持此状态。");
 
-    public static string SampleStarted => Say("見本を表示しています。もう一度「/dband test」で止まります。", "Showing a sample. Use \"/dband test\" again to stop it.", "正在显示示例，再次输入「/dband test」即可停止。");
+    public static string SampleStarted => Say("見本を表示しています（ランダムに抽出した状態で、実際に付いたものではありません）。もう一度「/dband test」で止まります。", "Showing a sample (randomly picked statuses, not your real ones). Use \"/dband test\" again to stop it.", "正在显示示例——随机抽取的状态仅供预览，不是你身上的真实状态。再次输入「/dband test」即可停止。");
 
     public static string SampleStopped => Say("見本を止めました。", "The sample is off.", "已停止显示示例。");
 
@@ -270,9 +291,9 @@ internal static class Words
         $"Version {version}, the list is {(on ? "on" : "off")}. \"/dband\" alone opens the settings. You can add on, off, test, or log.",
         $"版本 {version}，显示状态为{(on ? "开" : "关")}。单独输入「/dband」可打开设置界面，可用参数：on、off、test、log。");
 
-    public static string Shown => Say("デバフの一覧を表示します。", "The debuff list is on.", "弱化效果列表已开启。");
+    public static string Shown => Say("状態を表示します。", "Statuses are shown.", "状态显示已开启。");
 
-    public static string Hidden => Say("デバフの一覧を隠しました。", "The debuff list is off.", "弱化效果列表已隐藏。");
+    public static string Hidden => Say("状態を隠しました。", "Statuses are hidden.", "状态显示已关闭。");
 
     public static string RecordsSaved(int count) => Say($"記録 {count}件を保存しました。", $"Records saved: {count}.", $"已保存 {count} 条记录。");
 

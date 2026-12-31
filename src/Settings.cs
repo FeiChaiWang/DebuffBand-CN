@@ -88,6 +88,15 @@ public sealed class Settings : IPluginConfiguration
     /// <summary>設定画面の拡大率 %。衛月の全局縮小とは独立。(v1.6.1)</summary>
     public int UiScale { get; set; } = 100;
 
+    /// <summary>設定画面の見た目。0=Classic(従来の青系), 1=Calm(黒灰)。(v1.7.0)</summary>
+    public int UiLook { get; set; } = 0;
+
+    /// <summary>注目する状態の ID。出たら一覧の一番上に置く。(v1.7.0)</summary>
+    public List<uint> Watch { get; set; } = [];
+
+    /// <summary>帯をクリックして注目を付け外しできるか。(v1.7.0)</summary>
+    public bool ClickToWatch { get; set; }
+
     /// <summary>同時に出す数の上限。</summary>
     public int Limit { get; set; } = 8;
 
@@ -138,6 +147,7 @@ public sealed class Settings : IPluginConfiguration
         Seconds = Math.Clamp(Seconds, MinSeconds, MaxSeconds);
         HoldThreshold = Math.Clamp(HoldThreshold, MinHoldThreshold, MaxHoldThreshold);
         UiScale = Math.Clamp(UiScale, MinUiScale, MaxUiScale);
+        UiLook = Math.Clamp(UiLook, 0, 1);
         Size = Math.Clamp(Size, MinSize, MaxSize);
         WidthScale = Math.Clamp(WidthScale, MinScale, MaxScale);
         HeightScale = Math.Clamp(HeightScale, MinHeightScale, MaxScale);
